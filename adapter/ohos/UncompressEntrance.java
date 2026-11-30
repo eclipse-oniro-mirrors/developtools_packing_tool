@@ -102,6 +102,12 @@ public class UncompressEntrance {
         HAP_LIST(1, "hap-list"),
         HAP_INFO(2, "hap-info");
 
+        /**
+         * A constructor used to create a ParseAppMode.
+         *
+         * @param index the index of the parse app mode
+         * @param type the type of the parse app mode
+         */
         ParseAppMode(int index, String type) {
             this.index = index;
             this.type = type;

@@ -64,6 +64,12 @@ public enum ScanErrorEnum {
      */
     public final String msg;
 
+    /**
+     * A constructor used to create a ScanErrorEnum.
+     *
+     * @param code error code of scan tool
+     * @param msg error message of scan tool
+     */
     ScanErrorEnum(int code, String msg) {
         this.code = code;
         this.msg = msg;

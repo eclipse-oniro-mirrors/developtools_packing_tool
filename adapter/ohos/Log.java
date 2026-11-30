@@ -87,6 +87,11 @@ enum LogType {
 
     private String value;
 
+    /**
+     * A constructor used to create a LogType.
+     *
+     * @param value log type value
+     */
     LogType(String value) {
         this.value = value;
     }

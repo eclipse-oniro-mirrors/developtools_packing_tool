@@ -76,15 +76,30 @@ public class ScanStatFileSize {
         private String file = EMPTY_STRING;
         private long size;
 
+        /**
+         * get the size of the file.
+         */
         public long getSize() {
             return this.size;
         }
+
+        /**
+         * set the size of the file.
+         */
         public void setSize(long size) {
             this.size = size;
         }
+
+        /**
+         * get the path of the file.
+         */
         public String getFile() {
             return file;
         }
+
+        /**
+         * set the path of the file.
+         */
         public void setFile(String file) {
             this.file = file;
         }
@@ -98,39 +113,86 @@ public class ScanStatFileSize {
         private String stopTime = EMPTY_STRING;
         private List<ParamModelFileSize> result = new ArrayList<>();
 
+        /**
+         * get the type of the task.
+         */
         public long getTaskType() {
             return this.taskType;
         }
+
+        /**
+         * set the type of the task.
+         */
         public void setTaskType(long taskType) {
             this.taskType = taskType;
         }
+
+        /**
+         * get the description of the task.
+         */
         public String getTaskDesc() {
             return this.taskDesc;
         }
+
+        /**
+         * set the description of the task.
+         */
         public void setTaskDesc(String taskDesc) {
             this.taskDesc = taskDesc;
         }
+
+        /**
+         * get the param of the task.
+         */
         public String getParam() {
             return this.param;
         }
+
+        /**
+         * set the param of the task.
+         */
         public void setParam(String param) {
             this.param = param;
         }
+
+        /**
+         * get the start time of the task.
+         */
         public String getStartTime() {
             return this.startTime;
         }
+
+        /**
+         * set the start time of the task.
+         */
         public void setStartTime(String startTime) {
             this.startTime = startTime;
         }
+
+        /**
+         * get the stop time of the task.
+         */
         public String getStopTime() {
             return this.stopTime;
         }
+
+        /**
+         * set the stop time of the task.
+         */
         public void setStopTime(String stopTime) {
             this.stopTime = stopTime;
         }
+
+        /**
+         * get the result list of the task.
+         */
         public List<ParamModelFileSize> getResult() {
             return this.result;
         }
+
+        /**
+         * set the result list of the task.
+         */
         public void setResult(List<ParamModelFileSize> result) {
             this.result = result;
         }
@@ -182,6 +244,13 @@ public class ScanStatFileSize {
         return htmlStr;
     }
 
+    /**
+     * Split the path to get the part after the package name.
+     *
+     * @param path Indicates the path to be split
+     * @param packageName Indicates the package name in the path
+     * @return the split path
+     */
     private String splitPath(String path, String packageName) {
         String[] split = path.split(packageName);
         if (split.length > 1) {
@@ -191,6 +260,12 @@ public class ScanStatFileSize {
         }
     }
 
+    /**
+     * Get the html table string of the file size result list.
+     *
+     * @param models Indicates the list of file size result models
+     * @return the html string of the result list
+     */
     private static String getResultHtmlFileSize(List<ParamModelFileSize> models) {
         StringBuilder resultHtml = new StringBuilder(EMPTY_STRING);
         resultHtml.append(String.format(HTML_TABLE, CLASS_FILE_SIZE_TABLE));
@@ -217,33 +292,79 @@ public class ScanStatFileSize {
         return resultHtml.toString();
     }
 
+    /**
+     * Get the html row string with the key and string value.
+     *
+     * @param key Indicates the key of the row
+     * @param valve Indicates the string value of the row
+     * @return the html row string
+     */
     private static String getHtmlRow(String key, String valve) {
         return String.format(HTML_TR, CLASS_LAYOUT) + String.format(HTML_TD, CLASS_KEY) + key + HTML_TD_END
                 + String.format(HTML_TD, CLASS_VALUE) + valve + HTML_TD_END + HTML_TR_END;
     }
 
+    /**
+     * Get the html row string with the key and long value.
+     *
+     * @param key Indicates the key of the row
+     * @param valve Indicates the long value of the row
+     * @return the html row string
+     */
     private static String getHtmlRow(String key, long valve) {
         return String.format(HTML_TR, CLASS_LAYOUT) + String.format(HTML_TD, CLASS_KEY) + key + HTML_TD_END
                 + String.format(HTML_TD, CLASS_VALUE) + valve + HTML_TD_END + HTML_TR_END;
     }
 
+    /**
+     * Get the html row string of the result entry.
+     *
+     * @param key Indicates the key of the row
+     * @param valve Indicates the string value of the row
+     * @return the html row string
+     */
     private static String getHtmlRowResultClass(String key, String valve) {
         return String.format(HTML_TR, CLASS_LAYOUT) + String.format(HTML_TD, CLASS_KEY) + key + HTML_TD_END
                 + String.format(HTML_TD, CLASS_VALUE) + valve + HTML_TD_END + HTML_TR_END;
     }
 
+    /**
+     * Get the html row string of the key and string value with the specified styles.
+     *
+     * @param key Indicates the key of the html row
+     * @param valve Indicates the string value of the html row
+     * @param trClass Indicates the style class of the table row
+     * @param tdClassKey Indicates the style class of the key cell
+     * @param tdClassValue Indicates the style class of the value cell
+     * @return the html row string with the specified styles
+     */
     private static String getHtmlRowResult(String key, String valve,
                                            String trClass, String tdClassKey, String tdClassValue) {
         return String.format(HTML_TR + HTML_TD + key + HTML_TD_END + HTML_TD + valve + HTML_TD_END + HTML_TR_END,
                 trClass, tdClassKey, tdClassValue);
     }
 
+    /**
+     * Get the html row string of the key and long value with the specified styles.
+     *
+     * @param key Indicates the key of the html row
+     * @param valve Indicates the long value of the html row
+     * @param trClass Indicates the style class of the table row
+     * @param tdClassKey Indicates the style class of the key cell
+     * @param tdClassValue Indicates the style class of the value cell
+     * @return the html row string with the specified styles
+     */
     private static String getHtmlRowResult(String key, long valve,
                                            String trClass, String tdClassKey, String tdClassValue) {
         return String.format(HTML_TR + HTML_TD + key + HTML_TD_END + HTML_TD + valve + HTML_TD_END + HTML_TR_END,
                 trClass, tdClassKey, tdClassValue);
     }
 
+    /**
+     * Get the current time in the format yyyy-MM-dd HH:mm:ss:SSS.
+     *
+     * @return the formatted current time string
+     */
     private static String getCurrentTime() {
         long currentTimeMillis = System.currentTimeMillis();
         return new SimpleDateFormat(DATE_FORMAT).format(currentTimeMillis);
