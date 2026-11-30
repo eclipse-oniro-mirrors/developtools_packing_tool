@@ -103,6 +103,12 @@ public class Scan {
         return scanResult;
     }
 
+    /**
+     * Check whether the file path matches the shared library suffix pattern.
+     *
+     * @param filePath Indicates the path of the file to be checked
+     * @return true if the file path matches the shared library suffix pattern
+     */
     private static boolean isSharedLibrary(String filePath) {
         return Pattern.compile(SO_SUFFIX).matcher(filePath).find();
     }
@@ -150,6 +156,12 @@ public class Scan {
         }
     }
 
+    /**
+     * Execute the scan process, collect statistics according to the utility
+     * parameters and write the report files to the output path.
+     *
+     * @param utility Indicates the common data of the scan command
+     */
     private void scanExecute(Utility utility) throws BundleException, IOException, NoSuchAlgorithmException {
         List<String> jsonList = new ArrayList<>();
         String templateHtml = getJsTemplate(TEMPLATE_HTML);
@@ -188,6 +200,14 @@ public class Scan {
         deleteFile(deleteFile);
     }
 
+    /**
+     * Unpack the input package to the given path, including the hap and hsp
+     * packages extracted from it, and collect the paths of all extracted files.
+     *
+     * @param utility Indicates the common data of the scan command
+     * @param path Indicates the directory for unpacking the input package
+     * @return the list of all extracted file paths
+     */
     private List<String> getAllInputFileList(Utility utility, String path) throws BundleException, IOException {
         ArrayList<String> fileList = new ArrayList<>();
         unpackHap(utility.getInput(), path);
@@ -226,6 +246,12 @@ public class Scan {
         return fileList;
     }
 
+    /**
+     * Unpack the hap file to the output path.
+     *
+     * @param srcPath Indicates the source path of the hap file
+     * @param outPath Indicates the output path for unpacked files
+     */
     private static void unpackHap(String srcPath, String outPath) throws BundleException {
         try (FileInputStream fis = new FileInputStream(srcPath);
              ZipInputStream zipInputStream = new ZipInputStream(new BufferedInputStream(fis))) {
@@ -270,10 +296,19 @@ public class Scan {
         }
     }
 
+    /**
+     * delete the file or directory recursively.
+     */
     private static void deleteFile(File file) {
         FileUtils.deleteRecursively(file);
     }
 
+    /**
+     * Get the content of the template file from the class path.
+     *
+     * @param fileName Indicates the name of the template resource
+     * @return the content of the template file
+     */
     private static String getJsTemplate(String fileName) throws IOException {
         ClassLoader classLoader = Scan.class.getClassLoader();
         URL resource = classLoader.getResource(fileName);
@@ -291,6 +326,12 @@ public class Scan {
         }
     }
 
+    /**
+     * Write the data to the target file.
+     *
+     * @param targetPath Indicates the path of the target file
+     * @param data Indicates the data to be written
+     */
     private static void writeFile(String targetPath, String data) throws IOException {
         try (FileWriter fileWriter = new FileWriter(targetPath)) {
             fileWriter.write(data);

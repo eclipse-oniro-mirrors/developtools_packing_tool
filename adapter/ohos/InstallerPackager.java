@@ -45,10 +45,19 @@ final class InstallerPackager {
     private Path output;
     private Path external;
 
+    /**
+     * Constructor with the utility for the installer packager.
+     */
     private InstallerPackager(Utility utility) {
         this.utility = utility;
     }
 
+    /**
+     * Validate the installer arguments of the utility.
+     *
+     * @param utility Indicates the utility holding the command arguments
+     * @return true if the arguments are valid; false with an error log otherwise
+     */
     static boolean validateArguments(Utility utility) {
         try {
             new InstallerPackager(utility).validateArguments();
@@ -92,6 +101,11 @@ final class InstallerPackager {
         }
     }
 
+    /**
+     * Report the exception with the installer error details.
+     *
+     * @param exception Indicates the exception to report
+     */
     private static void report(Exception exception) {
         if (exception instanceof InstallerManifest.Failure) {
             InstallerManifest.Failure failure = (InstallerManifest.Failure) exception;
@@ -105,6 +119,9 @@ final class InstallerPackager {
         }
     }
 
+    /**
+     * Validate the installer arguments and the paths derived from them.
+     */
     private void validateArguments() throws IOException, BundleException {
         InstallerManifest.require(!utility.getInstallerContents().isEmpty(),
             PackingToolErrMsg.INSTALLER_ARGUMENT_INVALID, "--contents is required");
@@ -139,6 +156,9 @@ final class InstallerPackager {
         }
     }
 
+    /**
+     * Initialize the contents and output paths as absolute real paths.
+     */
     private void initializePaths() throws IOException {
         contents = Paths.get(utility.getInstallerContents()).toAbsolutePath();
         output = Paths.get(utility.getOutPath()).toAbsolutePath();
@@ -146,6 +166,12 @@ final class InstallerPackager {
         output = resolveExisting(output.normalize());
     }
 
+    /**
+     * Resolve the path against the real path of its nearest existing ancestor.
+     *
+     * @param path Indicates the path to resolve
+     * @return the path resolved from the nearest existing ancestor
+     */
     private static Path resolveExisting(Path path) throws IOException {
         Path ancestor = path;
         while (!Files.exists(ancestor)) {
@@ -154,6 +180,12 @@ final class InstallerPackager {
         return ancestor.toRealPath().resolve(ancestor.relativize(path));
     }
 
+    /**
+     * List the children of the directory in name order.
+     *
+     * @param directory Indicates the directory to list
+     * @return the sorted nonempty list of child paths
+     */
     private static List<Path> listChildren(Path directory) throws IOException, BundleException {
         List<Path> result = new ArrayList<>();
         try (DirectoryStream<Path> stream = Files.newDirectoryStream(directory)) {
@@ -167,6 +199,13 @@ final class InstallerPackager {
         return result;
     }
 
+    /**
+     * Compare two names by unicode code points.
+     *
+     * @param left Indicates the left name to compare
+     * @param right Indicates the right name to compare
+     * @return the comparison result of the two names
+     */
     private static int compareNames(String left, String right) {
         int leftIndex = 0;
         int rightIndex = 0;
@@ -182,6 +221,11 @@ final class InstallerPackager {
         return Integer.compare(left.length() - leftIndex, right.length() - rightIndex);
     }
 
+    /**
+     * Validate a single archive path component.
+     *
+     * @param name Indicates the path component to validate
+     */
     private static void validatePathComponent(String name) throws BundleException {
         InstallerManifest.require(!name.isEmpty() && !".".equals(name) && !"..".equals(name)
                 && name.indexOf('/') < 0 && name.indexOf('\\') < 0 && name.indexOf(':') < 0,
@@ -189,6 +233,9 @@ final class InstallerPackager {
                 "Invalid archive path component: " + name);
     }
 
+    /**
+     * Discover the application directories and modules under the contents directory.
+     */
     private void discover() throws IOException, BundleException {
         for (Path directory : listChildren(contents)) {
             InstallerManifest.require(Files.isDirectory(directory), PackingToolErrMsg.INSTALLER_CONTENTS_INVALID,
@@ -232,6 +279,11 @@ final class InstallerPackager {
         }
     }
 
+    /**
+     * Check the uncompressed size of the installer output against the size limit.
+     *
+     * @param utility Indicates the utility holding the output path
+     */
     private static void checkUncompressedSize(Utility utility) throws BundleException {
         String outPath = utility.getOutPath();
         if (outPath.isEmpty()) {
@@ -254,6 +306,12 @@ final class InstallerPackager {
         }
     }
 
+    /**
+     * Read the verify info of the installer module.
+     *
+     * @param input Indicates the module input to read
+     * @return the verify info of the module
+     */
     private static HapVerifyInfo readModule(Input input) throws BundleException {
         HapVerifyInfo info;
         try {
@@ -269,6 +327,11 @@ final class InstallerPackager {
         return info;
     }
 
+    /**
+     * Write the manifest and the module inputs into the output archive.
+     *
+     * @param manifest Indicates the manifest bytes to write
+     */
     private void write(byte[] manifest) throws BundleException {
         try {
             Files.createDirectories(output.getParent());
@@ -322,6 +385,9 @@ final class InstallerPackager {
         private final String entry;
         private final long size;
 
+        /**
+         * Constructor with the module path and archive entry for the input.
+         */
         Input(Path path, String entry) throws IOException, BundleException {
             this.path = path;
             this.entry = entry;

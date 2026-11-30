@@ -33,38 +33,65 @@ public class UncompressResult {
     private String label = "";
     private long packageSize = 0L;
 
+    /**
+     * set the result of unpack.
+     */
     void setResult(boolean result) {
         this.result = result;
     }
 
+    /**
+     * set the message of unpack.
+     */
     void setMessage(String message) {
         this.message = message;
     }
 
+    /**
+     * set the pack infos of unpack.
+     */
     void setPackInfos(List<PackInfo> packInfos) {
         this.packInfos = packInfos;
     }
 
+    /**
+     * set the profile infos of unpack.
+     */
     void setProfileInfos(List<ProfileInfo> profileInfos) {
         this.profileInfos = profileInfos;
     }
 
+    /**
+     * set the pack info string of unpack.
+     */
     void setPackInfoStr(String packInfoStr) {
         this.packInfoStr = packInfoStr;
     }
 
+    /**
+     * set the profile info strings of unpack.
+     */
     void setProfileInfosStr(List<String> profileInfosStr) {
         this.profileInfosStr = profileInfosStr;
     }
 
+    /**
+     * set the label of unpack.
+     */
     void setLabel(String label) {
         this.label = label;
     }
 
+    /**
+     * set the icon of unpack.
+     */
     void setIcon(String icon) {
         this.icon = icon;
     }
 
+    /**
+     * set the package size of unpack.
+     */
     void setPackageSize(long size) {
         this.packageSize = size;
     }

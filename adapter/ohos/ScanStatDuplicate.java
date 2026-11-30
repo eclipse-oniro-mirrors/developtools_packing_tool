@@ -92,21 +92,44 @@ public class ScanStatDuplicate {
         private long size;
         private List<String> files = new ArrayList<>();
 
+        /**
+         * get the md5 of the duplicate file group.
+         */
         public String getMd5() {
             return this.md5;
         }
+
+        /**
+         * set the md5 of the duplicate file group.
+         */
         public void setMd5(String md5) {
             this.md5 = md5;
         }
+
+        /**
+         * get the file size of the duplicate file group.
+         */
         public long getSize() {
             return this.size;
         }
+
+        /**
+         * set the file size of the duplicate file group.
+         */
         public void setSize(long size) {
             this.size = size;
         }
+
+        /**
+         * get the file list of the duplicate file group.
+         */
         public List<String> getFiles() {
             return this.files;
         }
+
+        /**
+         * set the file list of the duplicate file group.
+         */
         public void setFiles(List<String> files) {
             this.files = files;
         }
@@ -120,39 +143,86 @@ public class ScanStatDuplicate {
         private String stopTime = EMPTY_STRING;
         private List<ParamModel> result = new ArrayList<>();
 
+        /**
+         * get the type of the duplicate scan task.
+         */
         public long getTaskType() {
             return this.taskType;
         }
+
+        /**
+         * set the type of the duplicate scan task.
+         */
         public void setTaskType(long taskType) {
             this.taskType = taskType;
         }
+
+        /**
+         * get the description of the duplicate scan task.
+         */
         public String getTaskDesc() {
             return this.taskDesc;
         }
+
+        /**
+         * set the description of the duplicate scan task.
+         */
         public void setTaskDesc(String taskDesc) {
             this.taskDesc = taskDesc;
         }
+
+        /**
+         * get the param of the duplicate scan task.
+         */
         public String getParam() {
             return this.param;
         }
+
+        /**
+         * set the param of the duplicate scan task.
+         */
         public void setParam(String param) {
             this.param = param;
         }
+
+        /**
+         * get the start time of the duplicate scan task.
+         */
         public String getStartTime() {
             return this.startTime;
         }
+
+        /**
+         * set the start time of the duplicate scan task.
+         */
         public void setStartTime(String startTime) {
             this.startTime = startTime;
         }
+
+        /**
+         * get the stop time of the duplicate scan task.
+         */
         public String getStopTime() {
             return this.stopTime;
         }
+
+        /**
+         * set the stop time of the duplicate scan task.
+         */
         public void setStopTime(String stopTime) {
             this.stopTime = stopTime;
         }
+
+        /**
+         * get the result list of the duplicate scan task.
+         */
         public List<ParamModel> getResult() {
             return this.result;
         }
+
+        /**
+         * set the result list of the duplicate scan task.
+         */
         public void setResult(List<ParamModel> result) {
             this.result = result;
         }
@@ -164,27 +234,58 @@ public class ScanStatDuplicate {
         private String stopTime = EMPTY_STRING;
         private List<ParamModel> result = new ArrayList<>();
 
+        /**
+         * get the description of the duplicate so scan task.
+         */
         public String getTaskDesc() {
             return this.taskDesc;
         }
+
+        /**
+         * set the description of the duplicate so scan task.
+         */
         public void setTaskDesc(String taskDesc) {
             this.taskDesc = taskDesc;
         }
+
+        /**
+         * get the start time of the duplicate so scan task.
+         */
         public String getStartTime() {
             return this.startTime;
         }
+
+        /**
+         * set the start time of the duplicate so scan task.
+         */
         public void setStartTime(String startTime) {
             this.startTime = startTime;
         }
+
+        /**
+         * get the stop time of the duplicate so scan task.
+         */
         public String getStopTime() {
             return this.stopTime;
         }
+
+        /**
+         * set the stop time of the duplicate so scan task.
+         */
         public void setStopTime(String stopTime) {
             this.stopTime = stopTime;
         }
+
+        /**
+         * get the result list of the duplicate so scan task.
+         */
         public List<ParamModel> getResult() {
             return this.result;
         }
+
+        /**
+         * set the result list of the duplicate so scan task.
+         */
         public void setResult(List<ParamModel> result) {
             this.result = result;
         }
@@ -276,11 +377,22 @@ public class ScanStatDuplicate {
         return htmlStr;
     }
 
+    /**
+     * Get the current time string.
+     *
+     * @return the current time formatted as yyyy-MM-dd HH:mm:ss:SSS
+     */
     private static String getCurrentTime() {
         long currentTimeMillis = System.currentTimeMillis();
         return new SimpleDateFormat(DATE_FORMAT).format(currentTimeMillis);
     }
 
+    /**
+     * Get the duplicate resource list of the input files.
+     *
+     * @param fileList Indicates the list of input file paths
+     * @return the duplicate resource list grouped by md5
+     */
     private List<ParamModel> getDuplicateResList(List<String> fileList) throws IOException, NoSuchAlgorithmException {
         List<ParamModel> resList = new ArrayList<>();
         for (String filePath : fileList) {
@@ -308,30 +420,78 @@ public class ScanStatDuplicate {
         return resList;
     }
 
+    /**
+     * Get the html row string of the key and long value.
+     *
+     * @param key Indicates the key of the html row
+     * @param valve Indicates the long value of the html row
+     * @return the html row string in the layout style
+     */
     private static String getHtmlRow(String key, long valve) {
         return HTML_TR_TD_LAYOUT + key + HTML_TR_TD_VALUE + valve + HTML_TR_TD_END;
     }
 
+    /**
+     * Get the html row string of the key and string value.
+     *
+     * @param key Indicates the key of the html row
+     * @param valve Indicates the string value of the html row
+     * @return the html row string in the layout style
+     */
     private static String getHtmlRow(String key, String valve) {
         return HTML_TR_TD_LAYOUT + key + HTML_TR_TD_VALUE + valve + HTML_TR_TD_END;
     }
 
+    /**
+     * Get the html row string of the key and string value in the result style.
+     *
+     * @param key Indicates the key of the html row
+     * @param valve Indicates the string value of the html row
+     * @return the html row string in the result style
+     */
     private static String getHtmlRowResultClass(String key, String valve) {
         return HTML_TR_TD_RESULT + key + HTML_TR_TD_VALUE + valve + HTML_TR_TD_END;
     }
 
+    /**
+     * Get the html row string of the key and long value with the specified styles.
+     *
+     * @param key Indicates the key of the html row
+     * @param valve Indicates the long value of the html row
+     * @param trClass Indicates the style class of the table row
+     * @param tdClassKey Indicates the style class of the key cell
+     * @param tdClassValue Indicates the style class of the value cell
+     * @return the html row string with the specified styles
+     */
     private static String getHtmlRowResult(String key, long valve,
                                            String trClass, String tdClassKey, String tdClassValue) {
         return String.format(HTML_TR_TD + key + HTML_TD_END_TD + valve + HTML_TR_TD_END,
                 trClass, tdClassKey, tdClassValue);
     }
 
+    /**
+     * Get the html row string of the key and string value with the specified styles.
+     *
+     * @param key Indicates the key of the html row
+     * @param valve Indicates the string value of the html row
+     * @param trClass Indicates the style class of the table row
+     * @param tdClassKey Indicates the style class of the key cell
+     * @param tdClassValue Indicates the style class of the value cell
+     * @return the html row string with the specified styles
+     */
     private static String getHtmlRowResult(String key, String valve,
                                            String trClass, String tdClassKey, String tdClassValue) {
         return String.format(HTML_TR_TD + key + HTML_TD_END_TD + valve + HTML_TR_TD_END,
                 trClass, tdClassKey, tdClassValue);
     }
 
+    /**
+     * Get the html row string of the key and file list value.
+     *
+     * @param key Indicates the key of the html row
+     * @param valve Indicates the list of file paths in the row
+     * @return the html row string with the values as list items
+     */
     private static String getHtmlRowResult(String key, List<String> valve) {
         StringBuilder resValve = new StringBuilder(EMPTY_STRING);
         for (String ele : valve) {
@@ -340,6 +500,12 @@ public class ScanStatDuplicate {
         return HTML_TR_TD_DUPLICATE_KEY + key + HTML_TD_DUPLICATE_VALUE + resValve + HTML_UL_TD_TR_END;
     }
 
+    /**
+     * Get the html string of the duplicate result models, folding models beyond the first ten.
+     *
+     * @param models Indicates the list of duplicate result models
+     * @return the html string showing the md5, size and files of each model
+     */
     private static String getResultHtml(List<ParamModel> models) {
         StringBuilder resultHtml = new StringBuilder(EMPTY_STRING);
         resultHtml.append(HTML_UL_HEAD);
@@ -368,6 +534,12 @@ public class ScanStatDuplicate {
         return resultHtml.toString();
     }
 
+    /**
+     * Get the hash code of the file content.
+     *
+     * @param filePath Indicates the path of the input file
+     * @return the hash code calculated by the SHA-256 digest, in hexadecimal
+     */
     private String md5HashCode(String filePath) throws IOException, NoSuchAlgorithmException {
         try (InputStream fis = new FileInputStream(filePath)) {
             MessageDigest md = MessageDigest.getInstance(SHA_256);
@@ -389,6 +561,13 @@ public class ScanStatDuplicate {
         }
     }
 
+    /**
+     * Get the part of the path after the package name.
+     *
+     * @param path Indicates the input file path
+     * @param packageName Indicates the package name to split the path by
+     * @return the part after the package name, or the original path if not found
+     */
     private String splitPath(String path, String packageName) {
         String[] split = path.split(packageName);
         if (split.length > 1) {

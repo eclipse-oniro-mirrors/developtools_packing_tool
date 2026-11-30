@@ -116,8 +116,20 @@ public class PackageNormalize {
         }
     }
 
+    /**
+     * Delete the directory recursively by walking the file tree.
+     *
+     * @param dir Indicates the directory to be deleted
+     */
     private static void rmdir(Path dir) throws IOException {
         Files.walkFileTree(dir, new SimpleFileVisitor<Path>() {
+            /**
+             * Delete the visited file and continue the file tree walk.
+             *
+             * @param file Indicates the file to be deleted
+             * @param attrs Indicates the basic attributes of the visited file
+             * @return the file visit result to continue the walk
+             */
             @Override
             public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException {
                 if (!FileUtils.delete(file)) {
@@ -126,6 +138,13 @@ public class PackageNormalize {
                 return FileVisitResult.CONTINUE;
             }
 
+            /**
+             * Delete the visited directory after its entries and continue the file tree walk.
+             *
+             * @param dir Indicates the directory to be deleted
+             * @param ex Indicates the exception thrown when iterating the directory, or null
+             * @return the file visit result to continue the walk
+             */
             @Override
             public FileVisitResult postVisitDirectory(Path dir, IOException ex) throws IOException {
                 if (!FileUtils.delete(dir)) {
