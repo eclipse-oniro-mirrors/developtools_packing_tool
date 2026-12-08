@@ -3119,6 +3119,7 @@ public class Compressor {
 
             if (isCompression) {
                 zipEntry.setMethod(ZipEntry.DEFLATED);
+                zipEntry.setSize(srcFile.length());
             } else {
                 zipEntry.setMethod(ZipEntry.STORED);
 
