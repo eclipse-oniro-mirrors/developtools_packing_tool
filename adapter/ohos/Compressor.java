@@ -229,60 +229,105 @@ public class Compressor {
     private HashMap<String, HapVerifyInfo> hapVerifyInfoMap = new HashMap<>();
     private long[] cachedZipSizes = null;
 
+    /**
+     * get the size limit of the entry module of the atomic service.
+     */
     public static int getEntryModuleSizeLimit() {
         return entryModuleSizeLimit;
     }
 
+    /**
+     * set the size limit of the entry module of the atomic service.
+     */
     public static void setEntryModuleSizeLimit(int entry) {
         entryModuleSizeLimit = entry;
     }
 
+    /**
+     * get the size limit of the non-entry module of the atomic service.
+     */
     public static int getNotEntryModuleSizeLimit() {
         return notEntryModuleSizeLimit;
     }
 
+    /**
+     * set the size limit of the non-entry module of the atomic service.
+     */
     public static void setNotEntryModuleSizeLimit(int notEntry) {
         notEntryModuleSizeLimit = notEntry;
     }
 
+    /**
+     * get the total size limit of all modules of the atomic service.
+     */
     public static int getSumModuleSizeLimit() {
         return sumModuleSizeLimit;
     }
 
+    /**
+     * set the total size limit of all modules of the atomic service.
+     */
     public static void setSumModuleSizeLimit(int sumModule) {
         sumModuleSizeLimit = sumModule;
     }
 
+    /**
+     * Record of the module version before and after the version normalize process, used to
+     * generate the version_record.json file and verify that the new version is not lower than
+     * the original one.
+     */
     private static class VersionNormalizeUtil {
         private int originVersionCode = INVALID_VERSION;
         private String originVersionName = "";
         private String moduleName = "";
 
+        /**
+         * get the version code of the module before normalization.
+         */
         public int getOriginVersionCode() {
             return originVersionCode;
         }
 
+        /**
+         * set the version code of the module before normalization.
+         */
         public void setOriginVersionCode(int originVersionCode) {
             this.originVersionCode = originVersionCode;
         }
 
+        /**
+         * get the name of the module being normalized.
+         */
         public String getModuleName() {
             return moduleName;
         }
 
+        /**
+         * set the name of the module being normalized.
+         */
         public void setModuleName(String name) {
             this.moduleName = name;
         }
 
+        /**
+         * get the version name of the module before normalization.
+         */
         public String getOriginVersionName() {
             return originVersionName;
         }
 
+        /**
+         * set the version name of the module before normalization.
+         */
         public void setOriginVersionName(String originVersionName) {
             this.originVersionName = originVersionName;
         }
     }
 
+    /**
+     * Record of the general fields before and after the general normalize process, used to
+     * generate the general_record.json file.
+     */
     private static class GeneralNormalizeUtil {
         private String originApiReleaseType = "";
  	    private String originBundleType = "";
@@ -300,62 +345,107 @@ public class Compressor {
         private boolean isInstallationFree = false;
         private boolean isDeliveryWithInstall = false;
 
+        /**
+         * set the version code of the app before normalization.
+         */
         public void setOriginVersionCode(int originVersionCode) {
             this.originVersionCode = originVersionCode;
         }
 
+        /**
+         * set the build version of the app before normalization.
+         */
         public void setOriginVersionBuild(String originBuildVersion) {
             this.originBuildVersion = originBuildVersion;
         }
 
+        /**
+         * set the name of the module being normalized.
+         */
         public void setModuleName(String name) {
             this.moduleName = name;
         }
 
+        /**
+         * set the version name of the app before normalization.
+         */
         public void setOriginVersionName(String originVersionName) {
             this.originVersionName = originVersionName;
         }
 
+        /**
+         * set the bundle name of the app before normalization.
+         */
         public void setOriginBundleName(String originBundleName ) {
             this.originBundleName = originBundleName;
         }
 
+        /**
+         * set the min compatible version code of the app before normalization.
+         */
         public void setOriginMinCompatibleVersionCode(int originMinCompatibleVersionCode) {
             this.originMinCompatibleVersionCode = originMinCompatibleVersionCode;
         }
 
+        /**
+         * set the min api version of the app before normalization.
+         */
         public void setOriginMinAPIVersion(int originMinAPIVersion) {
             this.originMinAPIVersion = originMinAPIVersion;
         }
 
+        /**
+         * set the target api version of the app before normalization.
+         */
         public void setOriginTargetAPIVersion(int originTargetAPIVersion) {
             this.originTargetAPIVersion = originTargetAPIVersion;
         }
 
+        /**
+         * set the api release type of the app before normalization.
+         */
         public void setOriginApiReleaseType(String originApiReleaseType) {
             this.originApiReleaseType = originApiReleaseType;
         }
 
+        /**
+         * set the bundle type of the app before normalization.
+         */
         public void setOriginBundleType(String originBundleType) {
             this.originBundleType = originBundleType;
         }
 
+        /**
+         * mark that the installationFree field was normalized.
+         */
         public void setIsInstallationFree(boolean isInstallationFree) {
             this.isInstallationFree = isInstallationFree;
         }
 
+        /**
+         * set the installationFree value of the module before normalization.
+         */
         public void setOriginInstallationFree(boolean originInstallationFree) {
             this.originInstallationFree = originInstallationFree;
         }
 
+        /**
+         * set the deliveryWithInstall value of the module before normalization.
+         */
         public void setOriginDeliveryWithInstall(boolean originDeliveryWithInstall) {
             this.originDeliveryWithInstall = originDeliveryWithInstall;
         }
 
+        /**
+         * mark that the deliveryWithInstall field was normalized.
+         */
         public void setIsDeliveryWithInstall(boolean isDeliveryWithInstall) {
             this.isDeliveryWithInstall = isDeliveryWithInstall;
         }
 
+        /**
+         * set the device types of the module before normalization.
+         */
         public void setOriginDeviceTypes(String originDeviceTypes) {
             this.originDeviceTypes = originDeviceTypes;
         }
@@ -371,6 +461,13 @@ public class Compressor {
         parseAtomicServiceNonEntrySizeLimitParameter(utility);
     }
 
+    /**
+     * Parse the total size limit parameter of the atomic service from the utility.
+     *
+     * @param utility common data
+     * @return the total size limit in KB
+     * @throws BundleException if the parameter is not a number or out of range
+     */
     private int parseAtomicServiceSumSizeLimitParameter(Utility utility) throws BundleException{
         int sumLimit = ATOMIC_SERVICE_TOTAL_SIZE_LIMIT_DEFAULT;
         String totalLimit = utility.getAtomicServiceTotalSizeLimit();
@@ -398,6 +495,12 @@ public class Compressor {
         return sumLimit;
     }
 
+    /**
+     * Parse the entry module size limit parameter of the atomic service from the utility.
+     *
+     * @param utility common data
+     * @throws BundleException if the parameter is not a number or out of range
+     */
     private void parseAtomicServiceEntrySizeLimitParameter(Utility utility) throws BundleException{
         String entrySizeLimitParamValue = utility.getAtomicServiceEntrySizeLimit();
         int entryLimit = ATOMIC_SERVICE_ENTRY_SIZE_LIMIT_DEFAULT;
@@ -425,6 +528,12 @@ public class Compressor {
         setEntryModuleSizeLimit(entryLimit);
     }
 
+    /**
+     * Parse the non-entry module size limit parameter of the atomic service from the utility.
+     *
+     * @param utility common data
+     * @throws BundleException if the parameter is not a number or out of range
+     */
     private void parseAtomicServiceNonEntrySizeLimitParameter(Utility utility) throws BundleException{
         String nonEntryLimitParamValue = utility.getAtomicServiceNonEntrySizeLimit();
         int notEntryLimit = ATOMIC_SERVICE_NON_ENTRY_SIZE_LIMIT_DEFAULT;
@@ -499,6 +608,13 @@ public class Compressor {
         }
     }
 
+    /**
+     * compress in the default process: create the output file, run the mode specific
+     * compression, check the package size and clean up on failure.
+     *
+     * @param utility common data
+     * @return true if the whole compression succeeds
+     */
     private boolean defaultProcess(Utility utility) {
 
         File destFile = new File(utility.getOutPath());
@@ -569,6 +685,12 @@ public class Compressor {
         return compressResult;
     }
 
+    /**
+     * dispatch the compression to the mode specific implementation according to the mode.
+     *
+     * @param utility common data
+     * @throws BundleException if the mode specific compression fails
+     */
     private void compressExcute(Utility utility) throws BundleException {
         switch (utility.getMode()) {
             case Utility.MODE_HAP:
@@ -600,6 +722,13 @@ public class Compressor {
         }
     }
 
+    /**
+     * compress in hsp mode: verify the module.json of a Stage module first, then run the
+     * shared package compression and append the build hash.
+     *
+     * @param utility common data
+     * @throws BundleException if the verification or compression fails
+     */
     private void compressHsp(Utility utility) throws BundleException {
         setGenerateBuildHash(utility);
         if (isModuleJSON(utility.getJsonPath())) {
@@ -663,6 +792,13 @@ public class Compressor {
         buildHash(utility);
     }
 
+    /**
+     * compress in hap mode: verify the module.json or config.json first, then run the
+     * hap compression and append the build hash.
+     *
+     * @param utility common data
+     * @throws BundleException if the verification or compression fails
+     */
     private void compressHap(Utility utility) throws BundleException {
         if (utility.getJsonPath().isEmpty() && !utility.getBinPath().isEmpty()) {
             // only for slim device
@@ -713,6 +849,12 @@ public class Compressor {
         }
     }
 
+    /**
+     * check the size of the output package against the uncompressed and compressed size limits.
+     *
+     * @param utility common data
+     * @return true if the package size is within all limits
+     */
     private boolean checkPackSizeValid(Utility utility) {
         String outPath = utility.getOutPath();
         if (outPath.isEmpty()) {
@@ -743,6 +885,13 @@ public class Compressor {
         return true;
     }
 
+    /**
+     * check the uncompressed size limit of a hap or hsp: a pure PC module allows a larger limit.
+     *
+     * @param utility common data
+     * @param sizes the compressed size and the uncompressed size of the package
+     * @return true if the uncompressed size is within the limit
+     */
     private boolean checkHapHspUncompressedSize(Utility utility, long[] sizes) {
         String mode = utility.getMode();
         if (!Utility.MODE_HAP.equals(mode) && !Utility.MODE_HSP.equals(mode)) {
@@ -759,6 +908,14 @@ public class Compressor {
         return true;
     }
 
+    /**
+     * check the compressed size limit of a hap or hsp: only pure PC modules above the required
+     * min api version may exceed the 4GB limit, FA model packages may not.
+     *
+     * @param utility common data
+     * @param sizes the compressed size and the uncompressed size of the package
+     * @return true if the compressed size is within the limit
+     */
     private boolean checkHapHspCompressedSize(Utility utility, long[] sizes) {
         String mode = utility.getMode();
         if (!Utility.MODE_HAP.equals(mode) && !Utility.MODE_HSP.equals(mode)) {
@@ -791,6 +948,12 @@ public class Compressor {
         return true;
     }
 
+    /**
+     * check whether the module only supports the PC device type.
+     *
+     * @param deviceTypes the device types of the module
+     * @return true if the only device type is PC
+     */
     private static boolean isPurePcModule(List<String> deviceTypes) {
         if (deviceTypes == null || deviceTypes.isEmpty()) {
             return false;
@@ -798,6 +961,12 @@ public class Compressor {
         return deviceTypes.size() == 1 && Constants.DEVICE_TYPE_PC.equals(deviceTypes.get(0));
     }
 
+    /**
+     * parse the device types of the module from the module.json or config.json file.
+     *
+     * @param utility common data
+     * @return the device types, or an empty list when the file cannot be read or parsed
+     */
     private static List<String> parseDeviceTypes(Utility utility) {
         if (utility.getJsonPath().isEmpty()) {
             return new ArrayList<>();
@@ -814,6 +983,12 @@ public class Compressor {
         }
     }
 
+    /**
+     * check that the min api version of a large package meets the minimum version requirement.
+     *
+     * @param utility common data
+     * @throws BundleException if the min api version is lower than the required version
+     */
     private void checkMinApiVersionForLargePackage(Utility utility) throws BundleException {
         if (utility.getJsonPath().isEmpty()) {
             return;
@@ -832,6 +1007,14 @@ public class Compressor {
     }
 
 
+    /**
+     * check whether the module of the json file is a plugin host: a module without the
+     * kernel plugin permission is a plugin host.
+     *
+     * @param utility common data
+     * @return true if the module is a plugin host
+     * @throws BundleException if the json file does not exist or is invalid
+     */
     private static boolean isPluginHost(Utility utility) throws BundleException {
         File file = new File(utility.getJsonPath());
         if (!FileUtils.exists(file)) {
@@ -863,6 +1046,13 @@ public class Compressor {
         return true;
     }
 
+    /**
+     * check whether the request permission is the kernel plugin permission.
+     *
+     * @param requestPermission the request permission object of module.json
+     * @return true if the permission name is the kernel plugin permission
+     * @throws BundleException if the permission name cannot be read
+     */
     private static boolean isPermissionSupportPlugin(JSONObject requestPermission) throws BundleException {
         String reqPermissionName = getJsonString(requestPermission, NAME);
         if (reqPermissionName.equals(PERMISSION_SUPPORT_PLUGIN)) {
@@ -871,6 +1061,12 @@ public class Compressor {
         return false;
     }
 
+    /**
+     * check the pkg context path: a plugin package must provide the pkgContextInfo.json file.
+     *
+     * @param utility common data
+     * @return true if the pkg context path points to the pkgContextInfo.json file
+     */
     private static boolean checkPkgContext(Utility utility) throws BundleException {
         if (!utility.getPkgContextPath().isEmpty()) {
             File file = new File(utility.getPkgContextPath());
@@ -885,6 +1081,14 @@ public class Compressor {
         return false;
     }
 
+    /**
+     * check the app plugin constraints: a plugin package only allows embeddedUI extension
+     * abilities, must provide the pkg context and cannot be the plugin host itself.
+     *
+     * @param utility common data
+     * @return true if the app plugin constraints are satisfied
+     * @throws BundleException if the json file does not exist or is invalid
+     */
     private static boolean checkAppPlugin(Utility utility) throws BundleException {
         File file = new File(utility.getJsonPath());
         if (!FileUtils.exists(file)) {
@@ -957,6 +1161,13 @@ public class Compressor {
         return value;
     }
 
+    /**
+     * check whether the json file of the app or the module contains the generateBuildHash flag.
+     *
+     * @param utility common data
+     * @return true if the generateBuildHash flag exists in the app or module object
+     * @throws BundleException if the json file does not exist or cannot be parsed
+     */
     private static boolean hasGenerateBuildHash(Utility utility) throws BundleException {
         File file = new File(utility.getJsonPath());
         if (!FileUtils.exists(file)) {
@@ -994,6 +1205,13 @@ public class Compressor {
         return res;
     }
 
+    /**
+     * set the generate build hash switch according to the flag in the json file: copy the
+     * original json file to a temp directory, read the flag and write the file back without it.
+     *
+     * @param utility common data
+     * @throws BundleException if the json file cannot be read or written
+     */
     private static void setGenerateBuildHash(Utility utility) throws BundleException {
         if (utility.isBuildHashFinish() || !hasGenerateBuildHash(utility)) {
             return;
@@ -1025,6 +1243,13 @@ public class Compressor {
         writeJsonFile(utility.getJsonPath(), jsonObject);
     }
 
+    /**
+     * process the generateBuildHash flags of the app and module objects: enable the switch on
+     * the utility and remove the flags from the json object.
+     *
+     * @param utility common data
+     * @param jsonObject the parsed content of the module.json or config.json file
+     */
     private static void processBuildHashFlags(Utility utility, JSONObject jsonObject) {
         JSONObject appJson = jsonObject.getJSONObject(APP);
         JSONObject moduleJson = jsonObject.getJSONObject(MODULE);
@@ -1037,6 +1262,13 @@ public class Compressor {
         moduleJson.remove(GENERATE_BUILD_HASH);
     }
 
+    /**
+     * write the json object to a file in pretty format.
+     *
+     * @param filePath the path of the target json file
+     * @param jsonObject the json object to be written
+     * @throws BundleException if the file cannot be written
+     */
     private static void writeJsonFile(String filePath, JSONObject jsonObject) throws BundleException {
         try (BufferedWriter bw = new BufferedWriter(new OutputStreamWriter(
                 Files.newOutputStream(Paths.get(filePath)), StandardCharsets.UTF_8))) {
@@ -1052,6 +1284,13 @@ public class Compressor {
         }
     }
 
+    /**
+     * copy the json file of the utility to a temp directory under its parent directory so
+     * the original file keeps the generateBuildHash flag for the next build.
+     *
+     * @param utility common data, the json path is replaced by the temp copy
+     * @throws BundleException if the source file does not exist or the copy fails
+     */
     private static void copyFileToTempDir(Utility utility) throws BundleException {
         String jsonPath = utility.getJsonPath();
         File oldfile = new File(jsonPath);
@@ -1086,6 +1325,12 @@ public class Compressor {
         }
     }
 
+    /**
+     * build the hash of the output package and put it into the module.json or config.json file.
+     *
+     * @param utility common data
+     * @throws BundleException if the hash cannot be calculated or written
+     */
     private static void buildHash(Utility utility) throws BundleException {
         if (utility.isBuildHashFinish() || (!utility.getGenerateBuildHash())) {
             return;
@@ -1100,6 +1345,13 @@ public class Compressor {
         }
     }
 
+    /**
+     * calculate the SHA-256 checksum of a file.
+     *
+     * @param filename the path of the source file
+     * @return the digest of the file
+     * @throws BundleException if the file cannot be read or the algorithm is unavailable
+     */
     private static byte[] checkSum(String filename) throws BundleException {
         try (InputStream fis = new FileInputStream(filename)) {
             byte[] buffer = new byte[BUFFER_BYTE_SIZE];
@@ -1134,6 +1386,14 @@ public class Compressor {
         return temp.toString();
     }
 
+    /**
+     * put the build hash into the module object of the json file and write the file back.
+     *
+     * @param utility common data
+     * @param hash the hash of the output package
+     * @throws BundleException if the json file is invalid or cannot be written
+     * @throws IOException if the json file cannot be read or written
+     */
     private static void putBuildHash(Utility utility, String hash) throws BundleException, IOException {
         if (utility.isBuildHashFinish()) {
             return;
@@ -1173,6 +1433,13 @@ public class Compressor {
         utility.setBuildHashFinish(true);
     }
 
+    /**
+     * check the compressed size limit of an atomic service app: collect the compressed size of
+     * every entry and verify the size of each module against the entry and non-entry limits.
+     *
+     * @param utility common data
+     * @return true if the app is not an atomic service or the sizes are within the limits
+     */
     private boolean checkAppAtomicServiceCompressedSizeValid(Utility utility) {
         if (!utility.getMode().equals(Utility.MODE_APP) &&
                 !utility.getMode().equals(Utility.MODE_FAST_APP) &&
@@ -1225,6 +1492,13 @@ public class Compressor {
         }
     }
 
+    /**
+     * check the uncompressed size limit of an app, fast app or multi app package.
+     *
+     * @param utility common data
+     * @param sizes the compressed size and the uncompressed size of the package
+     * @return true if the uncompressed size is within the limit
+     */
     private boolean checkAppUncompressedSizeValid(Utility utility, long[] sizes) {
         if (!utility.getMode().equals(Utility.MODE_APP) &&
                 !utility.getMode().equals(Utility.MODE_FAST_APP) &&
@@ -1241,6 +1515,14 @@ public class Compressor {
         return true;
     }
 
+    /**
+     * check the module.json file of a Stage hap package: sanitizer flags, atomic service,
+     * continueBundleName, querySchemes and deduplicateHar.
+     *
+     * @param utility common data
+     * @return true if all checks of the Stage hap pass
+     * @throws BundleException if the module.json file cannot be read
+     */
     private static boolean checkStageHap(Utility utility) throws BundleException {
         Optional<String> optional = FileUtils.getFileContent(utility.getJsonPath());
         String jsonString = optional.get();
@@ -1286,6 +1568,12 @@ public class Compressor {
         return true;
     }
 
+    /**
+     * check that asanEnabled and tsanEnabled are not both true in the Stage module.
+     *
+     * @param jsonString the content of the module.json file
+     * @return true if the flags do not conflict
+     */
     private static boolean checkStageAsanTsanEnabledValid(String jsonString) throws BundleException {
         boolean asanEnabled = ModuleJsonUtil.getStageAsanEnabled(jsonString);
         boolean tsanEnabled = ModuleJsonUtil.getStageTsanEnabled(jsonString);
@@ -1297,6 +1585,13 @@ public class Compressor {
         return true;
     }
 
+    /**
+     * check that hwasanEnabled is not enabled together with asan, tsan or GWPAsan in the
+     * Stage module.
+     *
+     * @param jsonString the content of the module.json file
+     * @return true if the flags do not conflict
+     */
     private static boolean checkStageHwasanEnabledValid(String jsonString) throws BundleException {
         boolean asanEnabled = ModuleJsonUtil.getStageAsanEnabled(jsonString);
         boolean tsanEnabled = ModuleJsonUtil.getStageTsanEnabled(jsonString);
@@ -1320,6 +1615,13 @@ public class Compressor {
         return true;
     }
 
+    /**
+     * check that the continueBundleName of an ability does not contain the bundle name of
+     * the module itself.
+     *
+     * @param jsonString the content of the module.json file
+     * @return true if no continueBundleName equals the bundle name
+     */
     private static boolean checkContinueBundleNameIsValid(String jsonString) throws BundleException {
         Map<String, List<String>> continueBundleNameMap = ModuleJsonUtil.getAbilityContinueBundleNameMap(jsonString);
         String bundleName = ModuleJsonUtil.parseBundleName(jsonString);
@@ -1340,6 +1642,13 @@ public class Compressor {
         return true;
     }
 
+    /**
+     * check the querySchemes of the module.json file: below the min api version the number
+     * of querySchemes of an entry module is limited.
+     *
+     * @param jsonString the content of the module.json file
+     * @return true if the querySchemes count is within the limit
+     */
     private static boolean checkQuerySchemes(String jsonString) throws BundleException {
         int minAPIVersion = ModuleJsonUtil.getMinAPIVersion(jsonString);
         if (minAPIVersion == MIN_API_VERSION_ERROR_VALUE || minAPIVersion >= QUERY_SCHEMES_CHECK_MIN_API_VERSION) {
@@ -1357,6 +1666,13 @@ public class Compressor {
         return true;
     }
 
+    /**
+     * check that ubsanEnabled is not enabled together with asan, tsan or hwasan in the
+     * Stage module.
+     *
+     * @param jsonString the content of the module.json file
+     * @return true if the flags do not conflict
+     */
     private static boolean checkStageUbsanEnabledValid(String jsonString) throws BundleException {
         boolean asanEnabled = ModuleJsonUtil.getStageAsanEnabled(jsonString);
         boolean tsanEnabled = ModuleJsonUtil.getStageTsanEnabled(jsonString);
@@ -1380,6 +1696,13 @@ public class Compressor {
         return true;
     }
 
+    /**
+     * check the atomicService configuration of a Stage module: consistency, the ability of
+     * the entry module and the installationFree value.
+     *
+     * @param jsonString the content of the module.json file
+     * @return true if the atomicService configuration is valid
+     */
     private static boolean checkStageAtomicService(String jsonString) throws BundleException {
         // check consistency of atomicService
         if (!ModuleJsonUtil.isModuleAtomicServiceValid(jsonString)) {
@@ -1403,6 +1726,14 @@ public class Compressor {
         return true;
     }
 
+    /**
+     * check the overlay configuration of the Stage model: targetModuleName cannot be used
+     * with requestPermissions, cannot be the module itself and targetPriority requires the
+     * corresponding target field.
+     *
+     * @param jsonString the content of the module.json file
+     * @return true if the overlay configuration is valid
+     */
     private static boolean checkStageOverlayCfg(String jsonString) throws BundleException {
         // check module
         String targetModuleName = ModuleJsonUtil.getStageTargetModuleName(jsonString);
@@ -1452,6 +1783,13 @@ public class Compressor {
         return true;
     }
 
+    /**
+     * check the deduplicateHar of the module.json file: below the min api version the
+     * deduplicateHar flag is not supported.
+     *
+     * @param jsonString the content of the module.json file
+     * @return true if the deduplicateHar flag is allowed
+     */
     private static boolean checkDeduplicateHar(String jsonString) throws BundleException {
         int minAPIVersion = ModuleJsonUtil.getMinAPIVersion(jsonString);
         if (minAPIVersion == MIN_API_VERSION_ERROR_VALUE || minAPIVersion >= DEDUPLICATE_HAR_CHECK_MIN_API_VERSION) {
@@ -1469,12 +1807,25 @@ public class Compressor {
         return true;
     }
 
+    /**
+     * check the config.json file of a FA hap package.
+     *
+     * @param utility common data
+     * @return true if the checks of the FA hap pass
+     * @throws BundleException if the config.json file cannot be read
+     */
     private static boolean checkFAHap(Utility utility) throws BundleException {
         Optional<String> optional = FileUtils.getFileContent(utility.getJsonPath());
         String jsonString = optional.get();
         return checkFAAsanEnabledValid(jsonString);
     }
 
+    /**
+     * check that asanEnabled of a FA module is only used in debug mode.
+     *
+     * @param jsonString the content of the config.json file
+     * @return true if the asanEnabled usage is valid
+     */
     private static boolean checkFAAsanEnabledValid(String jsonString) throws BundleException {
         boolean asanEnabled = ModuleJsonUtil.getFAAsanEnabled(jsonString);
         boolean debug = ModuleJsonUtil.getFADebug(jsonString);
@@ -1847,6 +2198,13 @@ public class Compressor {
         }
     }
 
+    /**
+     * compress in fast app mode: repack every hap and hsp with the pack.info of the app,
+     * run the SO deduplication and verification, then pack the fast app.
+     *
+     * @param utility common data
+     * @throws BundleException if the compression fails
+     */
     private void compressFastAppMode(Utility utility) throws BundleException {
         Path appOutPath = Paths.get(utility.getOutPath().trim());
         Path tmpDir = null;
@@ -1891,6 +2249,14 @@ public class Compressor {
         }
     }
 
+    /**
+     * pack the fast app: write pack.info, the json files, the module packages, the entry
+     * cards and the certificate and signature into the output file.
+     *
+     * @param utility common data
+     * @param fileList the repacked module packages to be packed
+     * @throws BundleException if the packing fails
+     */
     private void packFastApp(Utility utility, List<String> fileList) throws BundleException {
         // pack.info
         pathToFile(utility, utility.getPackInfoPath(), NULL_DIR_NAME, false);
@@ -1995,6 +2361,15 @@ public class Compressor {
         }
     }
 
+    /**
+     * find the original input path of every selected module of a multi app: the module may
+     * come from the hap path list or from an entry of an input app package.
+     *
+     * @param utility common data
+     * @param moduleNames the file names of the selected modules
+     * @return the original input paths in the same order as the module names
+     * @throws IOException if no original input path can be found for a module
+     */
     private static List<String> findOriginalModulePaths(Utility utility, List<String> moduleNames)
             throws IOException {
         List<String> originalModulePaths = new ArrayList<>();
@@ -2068,6 +2443,15 @@ public class Compressor {
         }
     }
 
+    /**
+     * back up the hap or hsp file of the utility to the current directory and point the
+     * hap path of the utility to the backup copy.
+     *
+     * @param utility common data
+     * @param backName the file name of the backup copy
+     * @throws IOException if the copy fails
+     * @throws BundleException if the backup file cannot be written
+     */
     private void copyHapFile(Utility utility, String backName) throws IOException, BundleException {
         File hapFile = new File(utility.getAbsoluteHapPath());
         String currentDir = System.getProperty("user.dir");
@@ -2077,6 +2461,12 @@ public class Compressor {
         utility.setHapPath(backName);
     }
 
+    /**
+     * copy a file and only log the error, used to restore the hap backup on failure.
+     *
+     * @param source the path of the source file
+     * @param dest the path of the destination file
+     */
     private void copyFileSafely(String source, String dest) {
         try {
             File sourceFile = new File(source);
@@ -2088,11 +2478,26 @@ public class Compressor {
         }
     }
 
+    /**
+     * read the content of a json file with the UTF-8 charset.
+     *
+     * @param jsonPath the path of the json file
+     * @return the content of the file
+     * @throws IOException if the file cannot be read
+     */
     private static String readerFile(String jsonPath) throws IOException {
         byte[] bytes = Files.readAllBytes(Paths.get(jsonPath));
         return new String(bytes, StandardCharsets.UTF_8);
     }
 
+    /**
+     * write the json string to the target path in pretty format, keeping the json object
+     * or json array structure of the input.
+     *
+     * @param dataJson the content of the json data
+     * @param targetPath the path of the target file
+     * @throws BundleException if the content is not a json object or array or the write fails
+     */
     private static void writeJsonFile(String dataJson, String targetPath) throws BundleException {
         try (FileWriter fileWriter = new FileWriter(targetPath)) {
             byte[] utf8Bytes = dataJson.getBytes(StandardCharsets.UTF_8);
@@ -2120,6 +2525,14 @@ public class Compressor {
         }
     }
 
+    /**
+     * set the path parameters of the utility from the files of the first level of the hap
+     * addition directory, such as ets, libs, an, ap, resources and the json files.
+     *
+     * @param hapAdditionPath the path of the unpacked hap addition directory
+     * @param utility common data
+     * @throws IOException if walking the directory fails
+     */
     private static void setUtilityParameter(String hapAdditionPath, Utility utility) throws IOException {
         Path basePath = Paths.get(hapAdditionPath);
         try (Stream<Path> pathStream = Files.walk(basePath, 1)) {
@@ -2168,6 +2581,14 @@ public class Compressor {
         }
     }
 
+    /**
+     * compress in hap addition mode: unpack the hap file, generate the addition.json file
+     * from the module.json or config.json file and compress the directory as a new package.
+     *
+     * @param utility common data
+     * @param hapAdditionPath the path of the unpacked hap addition directory
+     * @throws BundleException if the unpacking or the compression fails
+     */
     private void compressHapAddition(Utility utility, String hapAdditionPath) throws BundleException {
         // decompression hap file to hapAddition
 
@@ -2324,6 +2745,16 @@ public class Compressor {
         }
     }
 
+    /**
+     * copy the modules extracted from an app to the temp directory of the multi app packing,
+     * checking that no module name is duplicated.
+     *
+     * @param extractedModulePaths the extracted module paths of the app
+     * @param selectedHapsInApp the module names selected in this app
+     * @param selectedHaps the module names selected over all input
+     * @param tempDir the path of the temp directory receiving the copies
+     * @throws BundleException if a module name is duplicated or the copy fails
+     */
     private static void copyExtractedModulesFromApp(List<String> extractedModulePaths, List<String> selectedHapsInApp,
                                                     List<String> selectedHaps, String tempDir) throws BundleException {
         for (String modulePath : extractedModulePaths) {
@@ -2432,6 +2863,13 @@ public class Compressor {
         }
     }
 
+    /**
+     * copy all data of the input stream to the output stream with a shared buffer.
+     *
+     * @param input the source stream
+     * @param output the target stream
+     * @throws IOException if reading or writing fails
+     */
     private void copy(InputStream input, OutputStream output) throws IOException {
         int bytesRead;
         byte[] data = new byte[BUFFER_SIZE];
@@ -2440,6 +2878,17 @@ public class Compressor {
         }
     }
 
+    /**
+     * copy all entries of a hap or hsp into a new package and replace the pack.info entry
+     * with the given file, keeping the stored or deflated method of every original entry.
+     *
+     * @param hapPathItem the path of the source hap or hsp file
+     * @param outPathString the path of the new package
+     * @param packInfo the path of the pack.info file to be packed in
+     * @param compressLevel the compression level of the new package
+     * @throws IOException if reading or writing the package fails
+     * @throws BundleException if the pack.info entry cannot be created
+     */
     private void compressPackinfoIntoHap(String hapPathItem, String outPathString, String packInfo, int compressLevel)
             throws IOException, BundleException {
         ZipFile sourceHapFile = new ZipFile(hapPathItem);
@@ -2574,6 +3023,13 @@ public class Compressor {
         return false;
     }
 
+    /**
+     * check the third level directory name of the EntryCard directory against the language,
+     * script, country, orientation, deviceType, screenDensity, colorMode and shape rules.
+     *
+     * @param thirdLevelDirectoryName the name of the third level directory
+     * @return true if the name follows the supported format
+     */
     private boolean isThirdLevelDirectoryNameValid(String thirdLevelDirectoryName) {
         if (thirdLevelDirectoryName == null || thirdLevelDirectoryName.isEmpty()) {
             return false;
@@ -2636,6 +3092,12 @@ public class Compressor {
         return checkShape(shape);
     }
 
+    /**
+     * check the language against the ISO 639-1 rule.
+     *
+     * @param language the language segment of the directory name
+     * @return true if the language matches the rule
+     */
     private boolean checkLanguage(String language) {
         if (!Pattern.compile(REGEX_LANGUAGE).matcher(language).matches()) {
             LOG.error(PackingToolErrMsg.INVALID_THIRD_LEVEL_DIRECTORY_NAME.toString("The language " + language +
@@ -2645,6 +3107,12 @@ public class Compressor {
         return true;
     }
 
+    /**
+     * check the script against the ISO 15924 rule.
+     *
+     * @param script the script segment of the directory name
+     * @return true if the script matches the rule
+     */
     private boolean checkScript(String script) {
         if (!Pattern.compile(REGEX_SCRIPT).matcher(script).matches()) {
             LOG.error(PackingToolErrMsg.INVALID_THIRD_LEVEL_DIRECTORY_NAME.toString("The script " + script +
@@ -2654,6 +3122,12 @@ public class Compressor {
         return true;
     }
 
+    /**
+     * check the country against the ISO 3166-1 rule.
+     *
+     * @param country the country segment of the directory name
+     * @return true if the country matches the rule
+     */
     private boolean checkCountry(String country) {
         if (!Pattern.compile(REGEX_COUNTRY).matcher(country).matches()) {
             LOG.error(PackingToolErrMsg.INVALID_THIRD_LEVEL_DIRECTORY_NAME.toString("The country " + country +
@@ -2663,6 +3137,12 @@ public class Compressor {
         return true;
     }
 
+    /**
+     * check the orientation against the supported list.
+     *
+     * @param orientation the orientation segment of the directory name
+     * @return true if the orientation matches the rule
+     */
     private boolean checkOrientation(String orientation) {
         if (!Pattern.compile(REGEX_ORIENTATION).matcher(orientation).matches()) {
             LOG.error(PackingToolErrMsg.INVALID_THIRD_LEVEL_DIRECTORY_NAME.toString("The orientation " + orientation +
@@ -2672,6 +3152,12 @@ public class Compressor {
         return true;
     }
 
+    /**
+     * check the device type against the supported list.
+     *
+     * @param deviceType the deviceType segment of the directory name
+     * @return true if the deviceType matches the rule
+     */
     private boolean checkDeviceType(String deviceType) {
         if (!Pattern.compile(REGEX_DEVICE_TYPE).matcher(deviceType).matches()) {
             LOG.error(PackingToolErrMsg.INVALID_THIRD_LEVEL_DIRECTORY_NAME.toString("The deviceType " + deviceType +
@@ -2681,6 +3167,12 @@ public class Compressor {
         return true;
     }
 
+    /**
+     * check the screen density against the supported list.
+     *
+     * @param screenDensity the screenDensity segment of the directory name
+     * @return true if the screenDensity matches the rule
+     */
     private boolean checkScreenDensity(String screenDensity) {
         if (!Pattern.compile(REGEX_SCREEN_DENSITY).matcher(screenDensity).matches()) {
             LOG.error(PackingToolErrMsg.INVALID_THIRD_LEVEL_DIRECTORY_NAME.toString("The screenDensity " +
@@ -2690,6 +3182,12 @@ public class Compressor {
         return true;
     }
 
+    /**
+     * check the color mode against the supported list.
+     *
+     * @param colorMode the colorMode segment of the directory name
+     * @return true if the colorMode matches the rule
+     */
     private boolean checkColorMode(String colorMode) {
         if (!Pattern.compile(REGEX_COLOR_MODE).matcher(colorMode).matches()) {
             LOG.error(PackingToolErrMsg.INVALID_THIRD_LEVEL_DIRECTORY_NAME.toString("The colorMode " + colorMode +
@@ -2699,6 +3197,12 @@ public class Compressor {
         return true;
     }
 
+    /**
+     * check the last segment of the directory name against the colorMode list or the shape list.
+     *
+     * @param tmp the last segment of the directory name
+     * @return true if the segment matches one of the rules
+     */
     private boolean checkColorModeOrShape(String tmp) {
         if (Pattern.compile(REGEX_COLOR_MODE).matcher(tmp).matches() ||
                 Pattern.compile(REGEX_SHAPE).matcher(tmp).matches()) {
@@ -2709,6 +3213,12 @@ public class Compressor {
         return false;
     }
 
+    /**
+     * check the shape against the supported list.
+     *
+     * @param shape the shape segment of the directory name
+     * @return true if the shape matches the rule
+     */
     private boolean checkShape(String shape) {
         if (Pattern.compile(REGEX_SHAPE).matcher(shape).matches()) {
             return true;
@@ -2757,6 +3267,13 @@ public class Compressor {
         return true;
     }
 
+    /**
+     * collect the files of the EntryCard directory recursively, checking that every file sits
+     * in a snapshot directory and deleting the .DS_Store files of macOS.
+     *
+     * @param filePath the path of the EntryCard directory
+     * @throws BundleException if a file is not in a snapshot directory
+     */
     private void getFileList(final String filePath) throws BundleException {
         if (filePath == null || filePath.isEmpty()) {
             LOG.error(PackingToolErrMsg.FILE_NOT_EXIST.toString("File does not exist. File path is "
@@ -2803,6 +3320,13 @@ public class Compressor {
         }
     }
 
+    /**
+     * check that the snapshot directory contains an entry card of the 2x2 dimension.
+     *
+     * @param snapshotDirectory the snapshot directory of the EntryCard
+     * @throws IOException if the canonical path of the directory cannot be read
+     * @throws BundleException if the directory is missing or has no 2x2 entry card
+     */
     private void checkContain2x2EntryCard(final File snapshotDirectory) throws IOException, BundleException {
         if (!FileUtils.exists(snapshotDirectory)) {
             LOG.error("checkContain2x2EntryCard: file is not exist: " + snapshotDirectory.getName() + ".");
@@ -2864,6 +3388,15 @@ public class Compressor {
         }
     }
 
+    /**
+     * compress the native libs in parallel with a thread pool sized to the available
+     * processors and write the entries through a parallel scatter zip creator.
+     *
+     * @param path the path of the native lib file or directory
+     * @param baseDir the base directory of the entries
+     * @param compressLevel the compression level of the entries
+     * @throws BundleException if the parallel compression fails
+     */
     private void compressNativeLibsParallel(String path, String baseDir, int compressLevel)
             throws BundleException {
         try {
@@ -2893,6 +3426,14 @@ public class Compressor {
         }
     }
 
+    /**
+     * add a file or the files of a directory recursively to the parallel zip creator.
+     *
+     * @param file the file or directory to be added
+     * @param baseDir the base directory of the entry names
+     * @param zipCreator the parallel scatter zip creator receiving the entries
+     * @throws IOException if an entry cannot be created
+     */
     private void addArchiveEntry(File file, String baseDir, ParallelScatterZipCreator zipCreator)
             throws IOException {
         if (FileUtils.isDirectory(file)) {
@@ -3037,6 +3578,14 @@ public class Compressor {
         }
     }
 
+    /**
+     * create a stored zip entry with the size and the CRC32 of the source file.
+     *
+     * @param sourceFile the source file of the entry
+     * @param name the name of the entry
+     * @return the zip entry with the stored method
+     * @throws BundleException if the CRC32 cannot be calculated
+     */
     private ZipEntry getStoredZipEntry(File sourceFile, String name) throws BundleException {
         ZipEntry zipEntry = new ZipEntry(name);
         zipEntry.setMethod(ZipEntry.STORED);
@@ -3047,6 +3596,13 @@ public class Compressor {
         return zipEntry;
     }
 
+    /**
+     * calculate the CRC32 of a file.
+     *
+     * @param file the source file
+     * @return the CRC32 of the file content
+     * @throws BundleException if the file cannot be read
+     */
     private CRC32 getCrcFromFile(File file) throws BundleException {
         FileInputStream fileInputStream = null;
         CRC32 crc = new CRC32();
@@ -3221,6 +3777,14 @@ public class Compressor {
         return crc;
     }
 
+    /**
+     * parse the form names of the pack.info file and add them to the form name list of
+     * the utility.
+     *
+     * @param utility common data
+     * @param jsonPath the path of the pack.info file
+     * @throws BundleException if the forms cannot be parsed
+     */
     private void parsePackInfoJsonFile(Utility utility, String jsonPath)
             throws BundleException {
         try {
@@ -3242,6 +3806,14 @@ public class Compressor {
         }
     }
 
+    /**
+     * special process of the pack.info file: parse the module names and the device types
+     * of the pack.info into the utility.
+     *
+     * @param utility common data
+     * @param srcFile the pack.info file
+     * @throws BundleException if the file cannot be read
+     */
     private void infoSpecialProcess(Utility utility, File srcFile)
             throws BundleException {
         FileInputStream fileInputStream = null;
@@ -3473,6 +4045,13 @@ public class Compressor {
         }
     }
 
+    /**
+     * parse the compressNativeLibs flag of the config.json file into the utility.
+     *
+     * @param bufferedReader the reader of the config.json file
+     * @param utility common data
+     * @throws BundleException if the file cannot be read
+     */
     private void parseCompressNativeLibs(BufferedReader bufferedReader, Utility utility) throws BundleException {
         String lineStr = null;
         try {
@@ -3594,6 +4173,14 @@ public class Compressor {
         return true;
     }
 
+    /**
+     * parse the hap verify info of every module package of an app: read the module.json or
+     * config.json of each Stage or FA package and cache the result by file name.
+     *
+     * @param fileLists the paths of the hap and hsp files
+     * @return the hap verify infos in the same order as the input paths
+     * @throws BundleException if a path is empty or the suffix is not hap or hsp
+     */
     private List<HapVerifyInfo> parseHapVerifyInfos(List<String> fileLists) throws BundleException {
         List<HapVerifyInfo> hapVerifyInfos = new ArrayList<>();
         for (String hapPath : fileLists) {
@@ -3624,6 +4211,13 @@ public class Compressor {
         return hapVerifyInfos;
     }
 
+    /**
+     * check the bundle type of every module: a shared bundle type only allows a single
+     * input in the hsp path list.
+     *
+     * @param hapVerifyInfos the hap verify infos of the modules
+     * @return true if no module with the shared bundle type conflicts with another input
+     */
     private boolean checkSharedBundleTypeIsValid(List<HapVerifyInfo> hapVerifyInfos) {
         for (HapVerifyInfo hapVerifyInfo : hapVerifyInfos) {
             String bundleType = hapVerifyInfo.getBundleType();
@@ -3792,6 +4386,12 @@ public class Compressor {
         return true;
     }
 
+    /**
+     * compress in hsp mode for the module.json of a Stage shared package.
+     *
+     * @param utility common data
+     * @throws BundleException if the compression fails
+     */
     private void compressHSPMode(Utility utility) throws BundleException {
         pathToFile(utility, utility.getJsonPath(), NULL_DIR_NAME, false);
 
@@ -3878,6 +4478,13 @@ public class Compressor {
         compressHapModeMultiple(utility);
     }
 
+    /**
+     * check the variants of a shared app against the hap verify rules.
+     *
+     * @param hapVerifyInfos the hap verify infos of the modules
+     * @return true if the shared app variants are valid
+     * @throws BundleException if the verification fails
+     */
     private static boolean checkSharedAppIsValid(List<HapVerifyInfo> hapVerifyInfos) throws BundleException {
         if (hapVerifyInfos.isEmpty()) {
             String cause = "Hap verify infos is empty.";
@@ -3887,6 +4494,13 @@ public class Compressor {
         return HapVerify.checkSharedAppVariantsIsValid(hapVerifyInfos);
     }
 
+    /**
+     * normalize the version of every input hap: unpack the package, rewrite the version
+     * fields of the module.json, config.json and pack.info files, repack the directory
+     * and write the version_record.json file.
+     *
+     * @param utility common data
+     */
     private void versionNormalize(Utility utility) {
         List<VersionNormalizeUtil> utils = new ArrayList<>();
         Path tempDir = null;
@@ -3940,6 +4554,15 @@ public class Compressor {
         writeVersionRecord(utils, utility.getOutPath());
     }
 
+    /**
+     * parse the module.json file of a Stage module and rewrite the versionCode and
+     * versionName fields of the app object.
+     *
+     * @param jsonFilePath the path of the module.json file
+     * @param utility common data carrying the new version values
+     * @return the record of the original version and the module name
+     * @throws BundleException if a required field is missing or the file cannot be written
+     */
     private VersionNormalizeUtil parseAndModifyModuleJson(String jsonFilePath, Utility utility)
             throws BundleException {
         VersionNormalizeUtil util = new VersionNormalizeUtil();
@@ -3982,6 +4605,13 @@ public class Compressor {
         return util;
     }
 
+    /**
+     * parse the pack.info file and rewrite the code and name fields of the version object.
+     *
+     * @param packInfoPath the path of the pack.info file
+     * @param utility common data carrying the new version values
+     * @throws BundleException if the file cannot be read
+     */
     private void parseAndModifyPackInfo(String packInfoPath, Utility utility)
             throws BundleException {
         try (FileInputStream jsonStream = new FileInputStream(packInfoPath)) {
@@ -4013,6 +4643,14 @@ public class Compressor {
         }
     }
 
+    /**
+     * write the json object to a file with the UTF-8 charset.
+     *
+     * @param jsonFilePath the path of the target json file
+     * @param jsonObject the json object to be written
+     * @throws IOException if the file cannot be written
+     * @throws BundleException if the write stream cannot be closed
+     */
     private void writeJson(String jsonFilePath, JSONObject jsonObject) throws IOException, BundleException {
         BufferedWriter bw = null;
         try {
@@ -4033,6 +4671,15 @@ public class Compressor {
         }
     }
 
+    /**
+     * parse the config.json file of a FA module and rewrite the code and name fields of
+     * the version object.
+     *
+     * @param jsonFilePath the path of the config.json file
+     * @param utility common data carrying the new version values
+     * @return the record of the original version and the module name
+     * @throws BundleException if a required field is missing or the file cannot be written
+     */
     private VersionNormalizeUtil parseAndModifyConfigJson(String jsonFilePath, Utility utility)
             throws BundleException {
         VersionNormalizeUtil util = new VersionNormalizeUtil();
@@ -4082,6 +4729,16 @@ public class Compressor {
         return util;
     }
 
+    /**
+     * compress the unpacked module directory back into a hap or hsp package: map the first
+     * level directories to the utility path parameters and run the compress process.
+     *
+     * @param sourceDir the unpacked module directory
+     * @param zipFilePath the path of the output package
+     * @return true if the compression succeeds
+     * @throws IOException if reading the directory fails
+     * @throws BundleException if the compression fails
+     */
     private boolean compressDirToHap(Path sourceDir, String zipFilePath)
             throws IOException, BundleException {
         Utility utility = new Utility();
@@ -4151,10 +4808,21 @@ public class Compressor {
         return compressProcess(utility);
     }
 
+    /**
+     * delete a directory recursively.
+     *
+     * @param dir the directory to be deleted
+     */
     private static void deleteDirectory(File dir) {
         FileUtils.deleteRecursively(dir);
     }
 
+    /**
+     * write the version records of the normalized modules into the version_record.json file.
+     *
+     * @param utils the version records of all normalized modules
+     * @param outPath the output directory receiving the record file
+     */
     private static void writeVersionRecord(List<VersionNormalizeUtil> utils, String outPath) {
         String jsonString = JSON.toJSONString(utils);
         try (FileWriter fileWriter = new FileWriter(outPath + LINUX_FILE_SEPARATOR + VERSION_RECORD)) {
@@ -4165,6 +4833,14 @@ public class Compressor {
         }
     }
 
+    /**
+     * verify that the new version of a module is not lower than the original version and
+     * warn when the version does not change.
+     *
+     * @param versionNormalizeUtil the version record of the module
+     * @param utility common data carrying the new version values
+     * @throws BundleException if the input version code is lower than the module version code
+     */
     private static void verifyModuleVersion(VersionNormalizeUtil versionNormalizeUtil, Utility utility)
             throws BundleException {
         if (versionNormalizeUtil.getOriginVersionCode() > utility.getVersionCode()) {
@@ -4182,6 +4858,14 @@ public class Compressor {
         }
     }
 
+    /**
+     * unpack a hap file to the output directory, creating the parent directories of
+     * every entry.
+     *
+     * @param srcPath the path of the source hap file
+     * @param outPath the path of the output directory
+     * @throws BundleException if the unpacking fails
+     */
     private static void unpackHap(String srcPath, String outPath) throws BundleException {
         try (FileInputStream fis = new FileInputStream(srcPath);
              ZipInputStream zipInputStream = new ZipInputStream(new BufferedInputStream(fis))) {
@@ -4215,6 +4899,13 @@ public class Compressor {
         }
     }
 
+    /**
+     * write the current zip entry of the stream to the entry file with a shared buffer.
+     *
+     * @param zipInputStream the stream positioned on the current entry
+     * @param entryFile the target file of the entry content
+     * @throws IOException if writing the file fails
+     */
     private static void writeToFile(ZipInputStream zipInputStream, File entryFile) throws IOException {
         try (FileOutputStream fos = new FileOutputStream(entryFile)) {
             byte[] buffer = new byte[BUFFER_SIZE];
@@ -4225,11 +4916,23 @@ public class Compressor {
         }
     }
 
+    /**
+     * get the file name of a path.
+     *
+     * @param path the path of the file
+     * @return the name of the last element of the path
+     */
     private static String getFileNameByPath(String path) {
         Path filePath = Paths.get(path);
         return filePath.getFileName().toString();
     }
 
+    /**
+     * pack the encrypt.json file of the app into the output package when the path is set.
+     *
+     * @param utility common data
+     * @throws BundleException if the file cannot be packed
+     */
     private void packEncryptJsonFile(Utility utility) throws BundleException {
         if (!utility.getEncryptPath().isEmpty()) {
             pathToFile(utility, utility.getEncryptPath(), NULL_DIR_NAME, false);
@@ -4238,6 +4941,12 @@ public class Compressor {
         }
     }
 
+    /**
+     * pack the pac.json file of the app into the output package when the path is set.
+     *
+     * @param utility common data
+     * @throws BundleException if the file cannot be packed
+     */
     private void packPacJsonFile(Utility utility) throws BundleException {
         if (!utility.getPacJsonPath().isEmpty()) {
             pathToFile(utility, utility.getPacJsonPath(), NULL_DIR_NAME, false);
@@ -4246,6 +4955,13 @@ public class Compressor {
         }
     }
 
+    /**
+     * normalize the general fields of every input hap: unpack the package, rewrite the
+     * configured fields of the module.json, config.json and pack.info files, repack the
+     * directory and write the general_record.json file.
+     *
+     * @param utility common data
+     */
     private void generalNormalize(Utility utility) {
         List<GeneralNormalizeUtil> utils = new ArrayList<>();
         Path tempDir = null;
@@ -4311,6 +5027,13 @@ public class Compressor {
         writeGeneralRecord(utils, utility.getOutPath());
     }
 
+    /**
+     * scan the so files of the packed app for duplicates when the scan result switch is on
+     * and write the report into the scan_result directory next to the output file.
+     *
+     * @param compressResult the result of the compression
+     * @param utility common data
+     */
     private void appScanStatDuplicate(boolean compressResult, Utility utility) {
         if (!utility.getMode().equals(Utility.MODE_APP) &&
                 !utility.getMode().equals(Utility.MODE_FAST_APP) &&
@@ -4337,6 +5060,17 @@ public class Compressor {
         }
     }
 
+    /**
+     * parse the module.json file of a Stage module and rewrite the general fields listed in
+     * the normalize list of the utility, such as bundleName, versionCode, deviceTypes and
+     * the api version fields.
+     *
+     * @param jsonFilePath the path of the module.json file
+     * @param utility common data carrying the new field values
+     * @param name the two element array receiving the bundle name and the module name
+     * @return the record of the original field values
+     * @throws BundleException if a required field is missing or the file cannot be written
+     */
     private GeneralNormalizeUtil parseAndModifyGeneralModuleJson(String jsonFilePath, Utility utility, String[] name)
             throws BundleException {
         GeneralNormalizeUtil util = new GeneralNormalizeUtil();
@@ -4448,6 +5182,17 @@ public class Compressor {
         return util;
     }
 
+    /**
+     * parse the config.json file of a FA module and rewrite the general fields listed in
+     * the normalize list of the utility, such as bundleName, versionCode, deviceTypes and
+     * the api version fields.
+     *
+     * @param jsonFilePath the path of the config.json file
+     * @param utility common data carrying the new field values
+     * @param name the two element array receiving the bundle name and the module name
+     * @return the record of the original field values
+     * @throws BundleException if a required field is missing or the file cannot be written
+     */
     private GeneralNormalizeUtil parseAndModifyGeneralConfigJson(String jsonFilePath, Utility utility, String[] name)
             throws BundleException {
         GeneralNormalizeUtil util = new GeneralNormalizeUtil();
@@ -4577,6 +5322,14 @@ public class Compressor {
         return util;
     }
 
+    /**
+     * parse the pack.info file and rewrite the general fields listed in the normalize list
+     * of the utility in the summary, modules and packages objects.
+     *
+     * @param packInfoPath the path of the pack.info file
+     * @param utility common data carrying the new field values
+     * @throws BundleException if the file cannot be read
+     */
     private void parseAndModifyGeneralPackInfo(String packInfoPath, Utility utility)
             throws BundleException {
         try (FileInputStream jsonStream = new FileInputStream(packInfoPath)) {
@@ -4681,6 +5434,14 @@ public class Compressor {
         }
     }
 
+    /**
+     * set the min api version, the target api version or the api release type of every
+     * module of the pack.info file according to the key.
+     *
+     * @param moduleJsonList the module objects of the pack.info file
+     * @param key the field to be set, one of minAPIVersion, targetAPIVersion or apiReleaseType
+     * @param utility common data carrying the new field values
+     */
     private static void setApiVersion(JSONArray moduleJsonList, String key, Utility utility) {
         for (int i = 0; i < moduleJsonList.size(); i++) {
             JSONObject moduleJson = moduleJsonList.getJSONObject(i);
@@ -4704,6 +5465,14 @@ public class Compressor {
         }
     }
 
+    /**
+     * set the installationFree or the deliveryWithInstall field of the distro object of
+     * every module of the pack.info file according to the key.
+     *
+     * @param moduleJsonList the module objects of the pack.info file
+     * @param key the field to be set, installationFree or deliveryWithInstall
+     * @param utility common data carrying the new field values
+     */
     private static void setDistroObj(JSONArray moduleJsonList, String key, Utility utility) {
         for (int i = 0; i < moduleJsonList.size(); i++) {
             JSONObject moduleJson = moduleJsonList.getJSONObject(i);
@@ -4724,6 +5493,13 @@ public class Compressor {
         }
     }
 
+    /**
+     * write the original field values of the normalized modules into the
+     * general_record.json file, skipping the fields that were not normalized.
+     *
+     * @param utils the general normalize records of all normalized modules
+     * @param outPath the output directory receiving the record file
+     */
     private static void writeGeneralRecord(List<GeneralNormalizeUtil> utils, String outPath) {
         JSONArray jsonArray = new JSONArray();
         try (FileWriter fileWriter = new FileWriter(outPath + LINUX_FILE_SEPARATOR + GENERAL_RECORD)) {
@@ -4782,6 +5558,11 @@ public class Compressor {
         }
     }
 
+    /**
+     * delete the children of a directory recursively, keeping the directory itself.
+     *
+     * @param dir the directory whose children are deleted
+     */
     private static void deleteFile(File dir) {
         if (dir == null || dir.getPath().isEmpty()) {
             return;
@@ -4794,6 +5575,13 @@ public class Compressor {
         }
     }
 
+    /**
+     * compress the libs of the package: in incremental mode copy the raw archive entries
+     * of the previous package, otherwise compress the lib path into the libs directory.
+     *
+     * @param utility common data
+     * @throws BundleException if the incremental copy or the compression fails
+     */
     private void compressLibs(Utility utility) throws BundleException {
         if (IncrementalPack.isIncrementalMode(utility)) {
             try (org.apache.commons.compress.archivers.zip.ZipFile prevZip =
@@ -4839,6 +5627,13 @@ public class Compressor {
         return true;
     }
 
+    /**
+     * compress the configured skill profiles of the skills directory into the skills
+     * directory of the package, skipping profiles without a valid skill directory.
+     *
+     * @param utility common data
+     * @throws BundleException if the packing of a skill directory fails
+     */
     private void compressSkillsDirectory(Utility utility) throws BundleException {
         if (utility.getSkillsPath().isEmpty()) {
             return;
@@ -4858,6 +5653,15 @@ public class Compressor {
         }
     }
 
+    /**
+     * compress the content of one skill directory into the package, skipping the scripts
+     * sub directory of the skill.
+     *
+     * @param utility common data
+     * @param skillDir the skill directory to be packed
+     * @param zipBase the base path of the entries inside the package
+     * @throws BundleException if the compression fails
+     */
     private void compressSkillDirFiltered(Utility utility, File skillDir, String zipBase) throws BundleException {
         File[] children = skillDir.listFiles();
         if (children == null) {

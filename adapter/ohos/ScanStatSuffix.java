@@ -105,60 +105,120 @@ public class ScanStatSuffix {
 
     private static Map<String, Boolean> soCompressMap = new HashMap<>();
 
+    /**
+     * file info of a scanned file: the file path and its size.
+     */
     private static class FileInfo {
         private String file;
         private long size;
 
+        /**
+         * get the path of the file.
+         */
         public String getFile() {
             return this.file;
         }
+
+        /**
+         * set the path of the file.
+         */
         public void setFile(String file) {
             this.file = file;
         }
+
+        /**
+         * get the size of the file.
+         */
         public long getSize() {
             return this.size;
         }
+
+        /**
+         * set the size of the file.
+         */
         public void setSize(long size) {
             this.size = size;
         }
     }
 
+    /**
+     * so file info of a scanned file: the path, the size and the compression status
+     * inside the package.
+     */
     private static class SoFile extends FileInfo {
         private String compress = FALSE;
 
+        /**
+         * get the compression status of the so file.
+         */
         public String getCompress() {
             return this.compress;
         }
+
+        /**
+         * set the compression status of the so file.
+         */
         public void setCompress(String compress) {
             this.compress = compress;
         }
     }
 
+    /**
+     * statistic model of one file type: the suffix, the total size and the files of
+     * the type.
+     */
     private static class ParamModelSuffix {
         private String suffix;
         private long totalSize;
         private List files = new ArrayList<>();
 
+        /**
+         * get the suffix of the file type.
+         */
         public String getSuffix() {
             return this.suffix;
         }
+
+        /**
+         * set the suffix of the file type.
+         */
         public void setSuffix(String suffix) {
             this.suffix = suffix;
         }
+
+        /**
+         * get the total size of the files of the type.
+         */
         public long getTotalSize() {
             return this.totalSize;
         }
+
+        /**
+         * set the total size of the files of the type.
+         */
         public void setTotalSize(long totalSize) {
             this.totalSize = totalSize;
         }
+
+        /**
+         * get the files of the type.
+         */
         public List getFiles() {
             return this.files;
         }
+
+        /**
+         * set the files of the type.
+         */
         public void setFiles(List files) {
             this.files = files;
         }
     }
 
+    /**
+     * result of the suffix scan: the task information and the statistics grouped
+     * by file type.
+     */
     private static class SuffixResult {
         private long taskType;
         private String taskDesc;
@@ -168,45 +228,100 @@ public class ScanStatSuffix {
         private List<String> pathList = new ArrayList<>();
         private List<ParamModelSuffix> result = new ArrayList<>();
 
+        /**
+         * get the type of the suffix scan task.
+         */
         public long getTaskType() {
             return this.taskType;
         }
+
+        /**
+         * set the type of the suffix scan task.
+         */
         public void setTaskType(long taskType) {
             this.taskType = taskType;
         }
+
+        /**
+         * get the description of the suffix scan task.
+         */
         public String getTaskDesc() {
             return this.taskDesc;
         }
+
+        /**
+         * set the description of the suffix scan task.
+         */
         public void setTaskDesc(String taskDesc) {
             this.taskDesc = taskDesc;
         }
+
+        /**
+         * get the parameter of the suffix scan task.
+         */
         public String getParam() {
             return this.param;
         }
+
+        /**
+         * set the parameter of the suffix scan task.
+         */
         public void setParam(String param) {
             this.param = param;
         }
+
+        /**
+         * get the start time of the suffix scan task.
+         */
         public String getStartTime() {
             return this.startTime;
         }
+
+        /**
+         * set the start time of the suffix scan task.
+         */
         public void setStartTime(String startTime) {
             this.startTime = startTime;
         }
+
+        /**
+         * get the stop time of the suffix scan task.
+         */
         public String getStopTime() {
             return this.stopTime;
         }
+
+        /**
+         * set the stop time of the suffix scan task.
+         */
         public void setStopTime(String stopTime) {
             this.stopTime = stopTime;
         }
+
+        /**
+         * get the statistics grouped by file type.
+         */
         public List<ParamModelSuffix> getResult() {
             return this.result;
         }
+
+        /**
+         * set the statistics grouped by file type.
+         */
         public void setResult(List<ParamModelSuffix> result) {
             this.result = result;
         }
+
+        /**
+         * get the module package paths inside the scanned app.
+         */
         public List<String> getPathList() {
             return this.pathList;
         }
+
+        /**
+         * set the module package paths inside the scanned app.
+         */
         public void setPathList(List<String> pathList) {
             this.pathList = pathList;
         }
@@ -255,6 +370,14 @@ public class ScanStatSuffix {
         return htmlStr;
     }
 
+    /**
+     * get the module package paths inside the scanned app from the unpacked directory.
+     *
+     * @param outPath the path of the unpacked directory
+     * @param packageName the name of the scanned app package
+     * @param soList the list receiving all unpacked files
+     * @return the module package paths inside the app
+     */
     private List<String> getPathListData(String outPath, String packageName, ArrayList<String> soList) {
         List<String> pathList = new ArrayList<>();
         FileUtils.getFileList(outPath, soList);
@@ -268,6 +391,15 @@ public class ScanStatSuffix {
         return pathList;
     }
 
+    /**
+     * group the scanned files by file type and build the statistic models, sorting the
+     * files of every type by size in descending order.
+     *
+     * @param outPath the path of the unpacked directory
+     * @param fileList the scanned files of the unpacked directory
+     * @param soList the list of all unpacked files
+     * @return the statistic models of every file type
+     */
     private List<ParamModelSuffix> setMapData(String outPath, List<String> fileList, ArrayList<String> soList) {
         HashMap<String, List<FileInfo>> sameSuffixMap = new HashMap<>();
         List<ParamModelSuffix> resulList = new ArrayList<>();
@@ -315,6 +447,13 @@ public class ScanStatSuffix {
         return resulList;
     }
 
+    /**
+     * build the html table of the suffix scan result from the task information and the
+     * statistics grouped by file type.
+     *
+     * @param suffixResult the result of the suffix scan task
+     * @return the html string of the result table
+     */
     private String setHtmlData(SuffixResult suffixResult) {
         String pathHtml = EMPTY_STRING;
         if (suffixResult.getPathList() != null && !suffixResult.getPathList().isEmpty()) {
@@ -335,6 +474,13 @@ public class ScanStatSuffix {
                 + startTimeHtml + stopTimeHtml + pathListHtml + resultHtml + TABLE_END;
     }
 
+    /**
+     * split the path at the package name and return the part after the package name.
+     *
+     * @param path the path to be split
+     * @param packageName the name used as the split point
+     * @return the part of the path after the package name, or the whole path
+     */
     private String splitPath(String path, String packageName) {
         String[] split = path.split(packageName);
         if (split.length > 1) {
@@ -344,10 +490,22 @@ public class ScanStatSuffix {
         }
     }
 
+    /**
+     * collect the compression status of the so files of the package.
+     *
+     * @param packagePath the path of the scanned app package
+     */
     private void getSoCompressionStatus(String packagePath) {
         getSoCompressionStatus(packagePath, "");
     }
 
+    /**
+     * collect the compression status of the so files of the package and its nested
+     * hap and hsp packages.
+     *
+     * @param packagePath the path of the scanned package
+     * @param prefix the entry prefix of the nested package inside the app
+     */
     private void getSoCompressionStatus(String packagePath, String prefix) {
         try (ZipFile zipFile = new ZipFile(packagePath)) {
             Enumeration<? extends ZipEntry> entries = zipFile.entries();
@@ -389,6 +547,13 @@ public class ScanStatSuffix {
         }
     }
 
+    /**
+     * look up the compression status of a so file, normalizing the unpacked path and
+     * falling back to a partial match of the recorded entry names.
+     *
+     * @param soFilePath the path of the so file inside the unpacked directory
+     * @return the compression status, or false when no entry matches
+     */
     private Boolean getSoFileCompressStatus(String soFilePath) {
         if (soFilePath == null || soFilePath.isEmpty()) {
             return null;
@@ -418,6 +583,15 @@ public class ScanStatSuffix {
         return false;
     }
 
+    /**
+     * account the file at the given path in the map grouped by file suffix. the file
+     * is added to the list of its suffix, or to the list of the unknown suffix type
+     * when the suffix is not grouped yet.
+     *
+     * @param map the map of file suffix to the file list of the suffix
+     * @param path the path of the file to be accounted
+     * @return the updated map of file suffix to the file list
+     */
     private static HashMap<String, List<FileInfo>> accountFileType(HashMap<String, List<FileInfo>> map, String path) {
         File file = new File(path);
         String[] split = file.getName().split(SPLIT_POINT);
@@ -438,6 +612,13 @@ public class ScanStatSuffix {
         return map;
     }
 
+    /**
+     * add the file information to the existing file list of the given suffix key.
+     *
+     * @param hashMap the map of file suffix to the file list of the suffix
+     * @param file the file to be accounted
+     * @param key the suffix key of the file list
+     */
     private static void accountType(HashMap<String, List<FileInfo>> hashMap, File file, String key) {
         FileInfo fileInfo = getFileInfo(file);
         List<FileInfo> fileInfoList = hashMap.get(key);
@@ -445,6 +626,14 @@ public class ScanStatSuffix {
         hashMap.put(key, fileInfoList);
     }
 
+    /**
+     * add the file information to a new file list of the given suffix key, creating
+     * the list when the suffix is grouped for the first time.
+     *
+     * @param hashMap the map of file suffix to the file list of the suffix
+     * @param file the file to be accounted
+     * @param key the suffix key of the new file list
+     */
     private static void accountTypeUnknown(HashMap<String, List<FileInfo>> hashMap, File file, String key) {
         FileInfo fileInfo = getFileInfo(file);
         List<FileInfo> fileInfoList = new ArrayList<>();
@@ -452,6 +641,12 @@ public class ScanStatSuffix {
         hashMap.put(key, fileInfoList);
     }
 
+    /**
+     * build the file information of the given file with its path and size.
+     *
+     * @param file the file to be described
+     * @return the file information of the file
+     */
     private static FileInfo getFileInfo(File file) {
         FileInfo fileInfo = new FileInfo();
         fileInfo.setFile(file.getPath());
@@ -460,6 +655,12 @@ public class ScanStatSuffix {
         return fileInfo;
     }
 
+    /**
+     * join the html rows of the module package paths with line breaks.
+     *
+     * @param models the html rows of the module package paths
+     * @return the joined html string of the path list
+     */
     private static String getPathListHtml(List<String> models) {
         StringBuilder pathListHtml = new StringBuilder(EMPTY_STRING);
         for (String strHtml : models) {
@@ -468,6 +669,13 @@ public class ScanStatSuffix {
         return pathListHtml.toString();
     }
 
+    /**
+     * build the html of the suffix statistics from the statistic models, the first
+     * models being shown directly and the rest being hidden behind the show button.
+     *
+     * @param models the statistic models of every file type
+     * @return the html string of the suffix statistics
+     */
     private static String getResultHtmlOfSuffix(List<ParamModelSuffix> models) {
         StringBuilder resultHtml = new StringBuilder(EMPTY_STRING);
         resultHtml.append(HTML_UL_HEAD);
@@ -501,30 +709,78 @@ public class ScanStatSuffix {
         return resultHtml.toString();
     }
 
+    /**
+     * build the html table row of the string key and value.
+     *
+     * @param key the key of the table row
+     * @param valve the string value of the table row
+     * @return the html string of the table row
+     */
     private static String getHtmlRow(String key, String valve) {
         return HTML_TR_STYLE + key + HTML_TD_STYLE + valve + HTML_TDTR_END;
     }
 
+    /**
+     * build the html table row of the string key and long value.
+     *
+     * @param key the key of the table row
+     * @param valve the long value of the table row
+     * @return the html string of the table row
+     */
     private static String getHtmlRow(String key, long valve) {
         return HTML_TR_STYLE + key + HTML_TD_STYLE + valve + HTML_TDTR_END;
     }
 
+    /**
+     * build the html table row of the string key and value with the result style.
+     *
+     * @param key the key of the table row
+     * @param valve the string value of the table row
+     * @return the html string of the table row
+     */
     private static String getHtmlRowResultClass(String key, String valve) {
         return HTML_TRTD_STYLE + key + HTML_TD_STYLE + valve + HTML_TDTR_END;
     }
 
+    /**
+     * build the html table row of the string key and value with the given style classes.
+     *
+     * @param key the key of the table row
+     * @param valve the string value of the table row
+     * @param trClass the style class of the table row
+     * @param tdClassKey the style class of the key cell
+     * @param tdClassValue the style class of the value cell
+     * @return the html string of the table row
+     */
     private static String getHtmlRowResult(String key, String valve,
                                            String trClass, String tdClassKey, String tdClassValue) {
         return String.format(HTML_TDTR_HEAD + key + HTML_TDTR_SEND + valve + HTML_TDTR_END,
                 trClass, tdClassKey, tdClassValue);
     }
 
+    /**
+     * build the html table row of the string key and long value with the given style classes.
+     *
+     * @param key the key of the table row
+     * @param valve the long value of the table row
+     * @param trClass the style class of the table row
+     * @param tdClassKey the style class of the key cell
+     * @param tdClassValue the style class of the value cell
+     * @return the html string of the table row
+     */
     private static String getHtmlRowResult(String key, long valve,
                                            String trClass, String tdClassKey, String tdClassValue) {
         return String.format(HTML_TDTR_HEAD + key + HTML_TDTR_SEND + valve + HTML_TDTR_END,
                 trClass, tdClassKey, tdClassValue);
     }
 
+    /**
+     * build the html table cell listing every file and its size of the suffix.
+     *
+     * @param key the key of the table cell
+     * @param files the files of the suffix
+     * @return the html string of the file list cell
+     */
     private static String getHtmlRowFile(String key, List<FileInfo> files) {
         StringBuilder resValve = new StringBuilder(EMPTY_STRING);
         for (FileInfo file : files) {
@@ -534,6 +790,14 @@ public class ScanStatSuffix {
         return CLASS_TRTD_SUFFIXVALUE + key + CLASS_TD_SUFFIXVALUE + resValve + HTML_TDTR_END;
     }
 
+    /**
+     * build the html table cell listing every so file with its size and compression
+     * status of the suffix.
+     *
+     * @param key the key of the table cell
+     * @param files the so files of the suffix
+     * @return the html string of the so file list cell
+     */
     private static String getHtmlRowFileSo(String key, List<SoFile> files) {
         StringBuilder resValve = new StringBuilder(EMPTY_STRING);
         for (SoFile soFile : files) {
@@ -544,11 +808,23 @@ public class ScanStatSuffix {
         return CLASS_TRTD_SUFFIXVALUE + key + CLASS_TD_SUFFIXVALUE + resValve + HTML_TDTR_END;
     }
 
+    /**
+     * get the current time formatted with the date format of the scan task.
+     *
+     * @return the formatted current time
+     */
     private static String getCurrentTime() {
         long currentTimeMillis = System.currentTimeMillis();
         return new SimpleDateFormat(DATE_FORMAT).format(currentTimeMillis);
     }
 
+    /**
+     * unpack the hap or hsp package to the given output directory.
+     *
+     * @param srcPath the path of the package to be unpacked
+     * @param outPath the path of the output directory
+     * @throws BundleException if an io error occurs during unpacking
+     */
     private static void unpackHap(String srcPath, String outPath) throws BundleException {
         try (FileInputStream fis = new FileInputStream(srcPath);
              ZipInputStream zipInputStream = new ZipInputStream(new BufferedInputStream(fis))) {
@@ -563,6 +839,15 @@ public class ScanStatSuffix {
         }
     }
 
+    /**
+     * read every entry of the zip input stream and write it to the file of the same
+     * entry name under the output directory.
+     *
+     * @param zipInputStream the zip input stream of the package
+     * @param outPath the path of the output directory
+     * @throws BundleException if an io error occurs during writing an entry
+     * @throws IOException if an io error occurs during reading the stream
+     */
     private static void unpackEntryToFile(ZipInputStream zipInputStream, String outPath)
             throws BundleException, IOException {
         ZipEntry entry;
@@ -593,6 +878,11 @@ public class ScanStatSuffix {
         }
     }
 
+    /**
+     * delete the file or directory recursively.
+     *
+     * @param file the file or directory to be deleted
+     */
     private static void deleteFile(File file) {
         FileUtils.deleteRecursively(file);
     }

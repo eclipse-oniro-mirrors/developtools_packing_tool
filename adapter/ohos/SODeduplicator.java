@@ -90,9 +90,16 @@ final class SODeduplicator {
 
     private static final Log LOG = new Log(SODeduplicator.class.toString());
 
+    /**
+     * Constructor to prevent instantiation of the utility class.
+     */
     private SODeduplicator() {
     }
 
+    /**
+     * Deduplication switches of one deduplication run: the intra-app switch and the path
+     * of the inter-app deduplication list.
+     */
     static final class DedupSwitch {
         private final boolean deduplicateSo;
         private final String interAppDedupListPath;
@@ -102,15 +109,29 @@ final class SODeduplicator {
             this.interAppDedupListPath = interAppDedupListPath == null ? "" : interAppDedupListPath;
         }
 
+        /**
+         * check whether the inter-app deduplication is enabled by the deduplist path.
+         */
         private boolean isInterAppEnabled() {
             return !interAppDedupListPath.isEmpty();
         }
     }
 
+    /**
+     * log the cause of an intra-app deduplication failure.
+     *
+     * @param cause the description of the failure
+     */
     private static void logDedupError(String cause) {
         LOG.error(PackingToolErrMsg.SO_DEDUPLICATION_FAILED.toString(cause));
     }
 
+    /**
+     * log the cause of an inter-app deduplication failure and return the formatted message.
+     *
+     * @param cause the description of the failure
+     * @return the formatted error message
+     */
     private static String formatInterAppDedupError(String cause) {
         String message = PackingToolErrMsg.SO_DEDUPLICATION_FOR_SDK_FAILED.toString(cause);
         LOG.error(message);
@@ -184,6 +205,19 @@ final class SODeduplicator {
         }
     }
 
+    /**
+     * unzip every module package of the app into its own directory of the modules root and
+     * read the module configuration.
+     *
+     * @param modulePaths module package paths given by the caller
+     * @param originalModulePaths module package paths as given by the caller, kept for the
+     *                            module record
+     * @param modulesRoot the temporary root receiving one extract directory per module
+     * @param repackedRoot the temporary root receiving one repacked package per module
+     * @return the module records in the same order as the input paths
+     * @throws IOException if the unzip fails
+     * @throws BundleException if the module configuration cannot be read
+     */
     private static List<ModuleRecord> extractModules(List<String> modulePaths, List<String> originalModulePaths,
             Path modulesRoot, Path repackedRoot)
             throws IOException, BundleException {
@@ -205,6 +239,18 @@ final class SODeduplicator {
         return modules;
     }
 
+    /**
+     * run the intra-app deduplication over the extracted modules: group the so files by
+     * relative path and md5, then solve every duplicate group so that each device keeps a
+     * usable copy.
+     *
+     * @param modules the extracted module records
+     * @param soSha256Cache cache that receives the sha256 of every so file when requested
+     * @param collectSha256 whether the sha256 of each so file is calculated for the
+     *                      inter-app stage
+     * @return the deduplication result with the kept and removed so records
+     * @throws IOException if reading a so file fails
+     */
     private static DedupResult deduplicateExtractedModules(List<ModuleRecord> modules,
             Map<String, Map<String, String>> soSha256Cache, boolean collectSha256) throws IOException {
         LOG.info("SO deduplication started.");
@@ -244,6 +290,16 @@ final class SODeduplicator {
         return result;
     }
 
+    /**
+     * apply the deduplication to one duplicate group: choose the solver by the group size
+     * and record the so files that can be removed.
+     *
+     * @param group the so records sharing the same relative path and md5
+     * @param mandatoryModules map from device to the module ids that must stay installed
+     * @param moduleConfigs map from module id to the module configuration
+     * @param devices the devices derived from the entry modules
+     * @param result the deduplication result receiving the kept and removed records
+     */
     private static void applyDedupForGroup(List<SoRecord> group,
                                            Map<DeviceInstance, Set<String>> mandatoryModules,
                                            Map<String, ModuleConfig> moduleConfigs,
@@ -269,6 +325,16 @@ final class SODeduplicator {
         }
     }
 
+    /**
+     * find the smallest subset of the group that still satisfies every device by iterating
+     * over all subsets; used for small groups only.
+     *
+     * @param group the so records sharing the same relative path and md5
+     * @param mandatoryModules map from device to the module ids that must stay installed
+     * @param moduleConfigs map from module id to the module configuration
+     * @param devices the devices derived from the entry modules
+     * @return the smallest subset of the group that keeps every device usable
+     */
     private static List<SoRecord> findExactSolution(List<SoRecord> group,
                                                      Map<DeviceInstance, Set<String>> mandatoryModules,
                                                      Map<String, ModuleConfig> moduleConfigs,
@@ -296,6 +362,16 @@ final class SODeduplicator {
         return best;
     }
 
+    /**
+     * find a subset of the group that still satisfies every device by removing each so
+     * record one by one; used for large groups where the exact solver is too expensive.
+     *
+     * @param group the so records sharing the same relative path and md5
+     * @param mandatoryModules map from device to the module ids that must stay installed
+     * @param moduleConfigs map from module id to the module configuration
+     * @param devices the devices derived from the entry modules
+     * @return a subset of the group that keeps every device usable
+     */
     private static List<SoRecord> findGreedySolution(List<SoRecord> group,
                                                       Map<DeviceInstance, Set<String>> mandatoryModules,
                                                       Map<String, ModuleConfig> moduleConfigs,
@@ -311,6 +387,17 @@ final class SODeduplicator {
         return remaining;
     }
 
+    /**
+     * check whether the remaining so records still provide a usable copy of the so file
+     * for every device, considering the mandatory modules of each device.
+     *
+     * @param original all so records of the duplicate group
+     * @param remaining the so records that would be kept
+     * @param mandatoryModules map from device to the module ids that must stay installed
+     * @param moduleConfigs map from module id to the module configuration
+     * @param devices the devices derived from the entry modules
+     * @return true if every device is still supported by the remaining records
+     */
     private static boolean satisfiesAllDevices(List<SoRecord> original, List<SoRecord> remaining,
                                                 Map<DeviceInstance, Set<String>> mandatoryModules,
                                                 Map<String, ModuleConfig> moduleConfigs,
@@ -344,6 +431,13 @@ final class SODeduplicator {
         return true;
     }
 
+    /**
+     * check whether one of the so records belongs to a module of the given module id set.
+     *
+     * @param records the so records to be checked
+     * @param modules the module ids to look for
+     * @return true if a record belongs to one of the modules
+     */
     private static boolean containsSoFromModules(List<SoRecord> records, Set<String> modules) {
         if (modules == null || modules.isEmpty()) {
             return false;
@@ -356,6 +450,13 @@ final class SODeduplicator {
         return false;
     }
 
+    /**
+     * calculate the device instances of the app from the device types and the
+     * distribution filters of the entry modules.
+     *
+     * @param modules the modules that are valid for deduplication
+     * @return the device instances of all entry modules
+     */
     private static Set<DeviceInstance> calculateDevices(List<ModuleRecord> modules) {
         Set<DeviceInstance> devices = new HashSet<>();
         for (ModuleRecord module : modules) {
@@ -368,6 +469,14 @@ final class SODeduplicator {
         return devices;
     }
 
+    /**
+     * calculate the modules that are mandatory for each device: the entry module of the
+     * device and the modules delivered with install and without feature gates.
+     *
+     * @param modules the modules that are eligible for deduplication
+     * @param devices the device instances of the app
+     * @return map from device to the module ids that must stay installed
+     */
     private static Map<DeviceInstance, Set<String>> calculateMandatoryModules(
             List<ModuleRecord> modules, Set<DeviceInstance> devices) {
         Map<DeviceInstance, Set<String>> mandatoryModules = new HashMap<>();
@@ -388,6 +497,14 @@ final class SODeduplicator {
         return mandatoryModules;
     }
 
+    /**
+     * check whether a module supports a device: the device type must be listed and the
+     * distribution filter must match when one is configured.
+     *
+     * @param config the configuration of the module
+     * @param device the device instance to be checked
+     * @return true if the module supports the device
+     */
     private static boolean supportsDevice(ModuleConfig config, DeviceInstance device) {
         if (!config.deviceTypes.contains(device.type)) {
             return false;
@@ -395,6 +512,16 @@ final class SODeduplicator {
         return config.distributionFilter.isEmpty() || config.distributionFilter.equals(device.distributionFilter);
     }
 
+    /**
+     * collect the so files of every module into duplicate groups keyed by the relative
+     * path inside the package and the md5 of the file.
+     *
+     * @param modules the modules that are eligible for deduplication
+     * @param soSha256Cache cache that receives the sha256 of every so file when requested
+     * @param collectSha256 whether the sha256 of each so file is calculated
+     * @return map from group key to the so records of the group
+     * @throws IOException if walking the libs directory fails
+     */
     private static Map<String, List<SoRecord>> collectDuplicateGroups(List<ModuleRecord> modules,
             Map<String, Map<String, String>> soSha256Cache, boolean collectSha256) throws IOException {
         Map<String, List<SoRecord>> groups = new HashMap<>();
@@ -408,10 +535,24 @@ final class SODeduplicator {
         return groups;
     }
 
+    /**
+     * walk the libs directory of one module and add every so file to the duplicate groups.
+     *
+     * @param groups the duplicate groups receiving the so records
+     * @param module the module owning the libs directory
+     * @param libsPath the libs directory of the module
+     * @param soSha256Cache cache that receives the sha256 of every so file when requested
+     * @param collectSha256 whether the sha256 of each so file is calculated
+     * @throws IOException if walking the file tree fails
+     */
     private static void collectSoFiles(final Map<String, List<SoRecord>> groups, final ModuleRecord module,
                                        Path libsPath, Map<String, Map<String, String>> soSha256Cache,
                                        boolean collectSha256) throws IOException {
         Files.walkFileTree(libsPath, new SimpleFileVisitor<Path>() {
+            /**
+             * visit one file of the libs directory and add it to the duplicate groups when
+             * the name matches the so pattern.
+             */
             @Override
             public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException {
                 if (isSoFile(file.getFileName().toString())) {
@@ -422,6 +563,16 @@ final class SODeduplicator {
         });
     }
 
+    /**
+     * add one so file to the duplicate groups and cache its sha256 when requested.
+     *
+     * @param groups the duplicate groups receiving the so record
+     * @param module the module owning the so file
+     * @param path the path of the so file
+     * @param soSha256Cache cache that receives the sha256 of the so file
+     * @param collectSha256 whether the sha256 of the so file is calculated
+     * @throws IOException if reading the file or its size fails
+     */
     private static void addSoRecord(Map<String, List<SoRecord>> groups, ModuleRecord module, Path path,
                                     Map<String, Map<String, String>> soSha256Cache, boolean collectSha256)
             throws IOException {
@@ -437,10 +588,27 @@ final class SODeduplicator {
         }
     }
 
+    /**
+     * check whether the file name matches the so pattern, including versioned so files.
+     *
+     * @param fileName the name of the file
+     * @return true if the file is a so file
+     */
     private static boolean isSoFile(String fileName) {
         return SO_PATTERN.matcher(fileName).matches();
     }
 
+    /**
+     * read the configuration of an extracted module from its module.json or config.json
+     * file; a module without a parseable Stage configuration keeps the default, empty
+     * configuration and is skipped by the deduplication.
+     *
+     * @param moduleDir the extract directory of the module
+     * @param source the package path of the module, used to read the profile resources
+     * @return the configuration of the module
+     * @throws IOException if reading the configuration fails
+     * @throws BundleException if the distribution filter cannot be resolved
+     */
     private static ModuleConfig readModuleConfig(Path moduleDir, Path source) throws IOException, BundleException {
         Path moduleJson = moduleDir.resolve(MODULE_JSON);
         if (Files.exists(moduleJson)) {
@@ -454,6 +622,17 @@ final class SODeduplicator {
         return new ModuleConfig();
     }
 
+    /**
+     * read the configuration of a Stage module from its module.json file: module name and
+     * type, device types, delivery and sanitizer flags and the pack context of the
+     * inter-app stage.
+     *
+     * @param moduleJson the module.json file of the extracted module
+     * @param source the package path of the module, used to read the profile resources
+     * @return the configuration of the Stage module
+     * @throws IOException if reading the module.json or the package fails
+     * @throws BundleException if the distribution filter cannot be resolved
+     */
     private static ModuleConfig readStageModuleConfig(Path moduleJson, Path source)
             throws IOException, BundleException {
         JSONObject root;
@@ -496,20 +675,48 @@ final class SODeduplicator {
         return config;
     }
 
+    /**
+     * parse the distribution filter of a Stage module from its module metadata.
+     *
+     * @param profile the content of the module.json file
+     * @param resourceMap the resource map of the module package
+     * @return the serialized distribution filter of the module
+     * @throws BundleException if the metadata cannot be parsed
+     */
     private static String parseDistributionFilter(String profile, HashMap<String, String> resourceMap)
             throws BundleException {
         List<ModuleMetadataInfo> metadata = ModuleJsonUtil.parseModuleAllMetadata(profile, resourceMap);
         return ModuleJsonUtil.parseStageDistroFilter(metadata);
     }
 
+    /**
+     * parse the requiredDeviceFeatures object of a module into the module configuration.
+     *
+     * @param features the requiredDeviceFeatures object, may be null
+     * @param config the configuration receiving the feature device types
+     */
     private static void parseRequiredDeviceFeatures(JSONObject features, ModuleConfig config) {
         addDeviceFeatureTypes(features, config.requiredDeviceFeatures, config);
     }
 
+    /**
+     * parse the anyOfDeviceFeatures object of a module into the module configuration.
+     *
+     * @param features the anyOfDeviceFeatures object, may be null
+     * @param config the configuration receiving the feature device types
+     */
     private static void parseAnyOfDeviceFeatures(JSONObject features, ModuleConfig config) {
         addDeviceFeatureTypes(features, config.anyOfDeviceFeatures, config);
     }
 
+    /**
+     * add the device types of a device features object to the feature list and the device
+     * type list of the module configuration.
+     *
+     * @param features a device features object, may be null
+     * @param featureTypes the list receiving the normalized device types
+     * @param config the configuration whose device type list receives the device types
+     */
     private static void addDeviceFeatureTypes(JSONObject features, List<String> featureTypes, ModuleConfig config) {
         if (features == null) {
             return;
@@ -527,6 +734,19 @@ final class SODeduplicator {
         }
     }
 
+    /**
+     * repack every module package without the removed so entries and append the
+     * dedupfiles.json entry of the inter-app stage when one was generated.
+     *
+     * @param modules the extracted module records
+     * @param intraAppRemoved map from module id to the so paths removed by the intra-app
+     *                        stage
+     * @param interAppExcluded map from module id to the so paths excluded by the
+     *                         inter-app stage
+     * @param interAppResultJson map from module id to the dedupfiles.json content
+     * @return the paths of the repacked module packages in input order
+     * @throws IOException if the repacking fails
+     */
     private static List<String> repackModules(List<ModuleRecord> modules, Map<String, Set<String>> intraAppRemoved,
             Map<String, Set<String>> interAppExcluded, Map<String, String> interAppResultJson)
             throws IOException {
@@ -548,6 +768,15 @@ final class SODeduplicator {
         return repacked;
     }
 
+    /**
+     * copy all entries of the module package to the repacked package as raw entries,
+     * skipping the removed so entries and writing the dedupfiles.json entry.
+     *
+     * @param module the module record to be repacked
+     * @param removedPaths the package relative paths of the removed so files
+     * @param resultJson the content of the dedupfiles.json entry, may be null
+     * @throws IOException if reading the source or writing the target fails
+     */
     private static void copyEntriesWithExclusions(ModuleRecord module, Set<String> removedPaths, String resultJson)
             throws IOException {
         Files.createDirectories(module.repackedPath.getParent());
@@ -571,6 +800,14 @@ final class SODeduplicator {
         }
     }
 
+    /**
+     * write one string entry with the UTF-8 charset into the target package.
+     *
+     * @param target the zip output stream of the package
+     * @param entryName the name of the entry
+     * @param content the content of the entry
+     * @throws IOException if writing the entry fails
+     */
     private static void writeStringEntry(ZipArchiveOutputStream target, String entryName, String content)
             throws IOException {
         ZipArchiveEntry entry = new ZipArchiveEntry(entryName);
@@ -579,6 +816,13 @@ final class SODeduplicator {
         target.closeArchiveEntry();
     }
 
+    /**
+     * parse the inter-app deduplication list file.
+     *
+     * @param interAppDedupListPath the path of the deduplist sdk file
+     * @return the parsed dedup list
+     * @throws BundleException if the file cannot be parsed
+     */
     private static DedupListSdkParser parseDedupList(String interAppDedupListPath) throws BundleException {
         DedupListSdkParser dedupList = new DedupListSdkParser();
         if (!dedupList.parseFile(interAppDedupListPath)) {
@@ -643,6 +887,16 @@ final class SODeduplicator {
         return mergeResult;
     }
 
+    /**
+     * merge the inter-app deduplication plan of one module into the merge result: solve
+     * the plan for the module, add the removed so paths to the exclusion set and generate
+     * the dedupfiles.json content of the module.
+     *
+     * @param module the module record to be solved
+     * @param mergeContext the shared inputs and outputs of the merge run
+     * @return true if the module matched the dedup list and a plan was applied
+     * @throws BundleException if the result json cannot be generated
+     */
     private static boolean mergeModulePlan(ModuleRecord module, InterAppMergeContext mergeContext)
             throws BundleException {
         // A hap/hsp that already carries the dedup result file was deduplicated before: keep it as is
@@ -690,6 +944,13 @@ final class SODeduplicator {
         return removedByIntraApp;
     }
 
+    /**
+     * check whether the package already contains the dedupfiles.json entry of a previous
+     * inter-app deduplication.
+     *
+     * @param packagePath the path of the module package
+     * @return true if the package carries the dedup result file
+     */
     private static boolean hasDedupResultFile(String packagePath) {
         if (packagePath == null || packagePath.isEmpty() || !new File(packagePath).isFile()) {
             return false;
@@ -704,6 +965,16 @@ final class SODeduplicator {
         }
     }
 
+    /**
+     * collect the so candidates of one module for the inter-app stage from the abi
+     * directories of its libs directory.
+     *
+     * @param libDir the libs directory of the extracted module
+     * @param packContext the pack context of the module
+     * @param cachedSha256 the sha256 cache of the module, may be null
+     * @param removedByIntraApp the so paths already removed by the intra-app stage
+     * @return the module candidate carrying the so candidates
+     */
     private static InterAppDedupSolver.ModuleCandidate collectModuleCandidate(String libDir,
             InterAppDedupSolver.PackContext packContext, Map<String, String> cachedSha256,
             Set<String> removedByIntraApp) {
@@ -774,6 +1045,14 @@ final class SODeduplicator {
         }
     }
 
+    /**
+     * write the intra-app deduplication report with the kept and removed so files of
+     * every module and the total saved size.
+     *
+     * @param result the deduplication result of the intra-app stage
+     * @param reportDir the directory receiving the report file
+     * @throws IOException if the report cannot be written
+     */
     private static void writeReport(DedupResult result, Path reportDir) throws IOException {
         if (reportDir == null) {
             throw new IOException("SO deduplication report directory is empty");
@@ -799,6 +1078,14 @@ final class SODeduplicator {
                 JSON.toJSONString(report, SerializerFeature.PrettyFormat).getBytes(StandardCharsets.UTF_8));
     }
 
+    /**
+     * unzip a package into the destination directory, rejecting entries that escape the
+     * destination directory.
+     *
+     * @param source the path of the source package
+     * @param dest the destination directory
+     * @throws IOException if the unzip fails or an entry escapes the destination
+     */
     private static void unzip(Path source, Path dest) throws IOException {
         try (ZipFile zipFile = new ZipFile(source.toFile())) {
             Enumeration<? extends ZipEntry> entries = zipFile.entries();
@@ -821,6 +1108,14 @@ final class SODeduplicator {
         }
     }
 
+    /**
+     * calculate the md5 and optionally the sha256 of a file with a single read.
+     *
+     * @param path the path of the file
+     * @param withSha256 whether the sha256 is calculated as well
+     * @return the digests of the file, the sha256 is null when it was not calculated
+     * @throws IOException if the file cannot be read or the md5 algorithm is unavailable
+     */
     private static SoDigests calculateDigests(Path path, boolean withSha256) throws IOException {
         MessageDigest md5Digest;
         try {
@@ -851,6 +1146,12 @@ final class SODeduplicator {
                 sha256Digest == null ? null : toHex(sha256Digest.digest()));
     }
 
+    /**
+     * convert a byte array into its lowercase hexadecimal representation.
+     *
+     * @param data the bytes to be converted
+     * @return the hexadecimal string of the bytes
+     */
     private static String toHex(byte[] data) {
         StringBuilder builder = new StringBuilder();
         for (byte value : data) {
@@ -859,6 +1160,13 @@ final class SODeduplicator {
         return builder.toString();
     }
 
+    /**
+     * copy all data of the input stream to the output stream with a shared buffer.
+     *
+     * @param input the source stream
+     * @param output the target stream
+     * @throws IOException if reading or writing fails
+     */
     private static void copy(InputStream input, OutputStream output) throws IOException {
         byte[] buffer = new byte[BUFFER_SIZE];
         int len;
@@ -867,21 +1175,48 @@ final class SODeduplicator {
         }
     }
 
+    /**
+     * read the content of a file with the UTF-8 charset.
+     *
+     * @param path the path of the file
+     * @return the content of the file
+     * @throws IOException if the file cannot be read
+     */
     private static String readUtf8(Path path) throws IOException {
         return new String(Files.readAllBytes(path), StandardCharsets.UTF_8);
     }
 
+    /**
+     * get the current time in the UTC format used by the report file.
+     *
+     * @return the formatted timestamp
+     */
     private static String timestamp() {
         SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.ENGLISH);
         format.setTimeZone(TimeZone.getTimeZone("UTC"));
         return format.format(new Date());
     }
 
+    /**
+     * get a string value of a json object, returning the default value when the key is
+     * missing or the value is null.
+     *
+     * @param object the json object to be read
+     * @param key the key of the value
+     * @param defaultValue the value returned when the key is missing
+     * @return the string value or the default value
+     */
     private static String getString(JSONObject object, String key, String defaultValue) {
         String value = object.getString(key);
         return value == null ? defaultValue : value;
     }
 
+    /**
+     * convert a json array into a list of strings, skipping null items.
+     *
+     * @param array the json array to be converted, may be null
+     * @return the string values of the array
+     */
     private static List<String> getStringList(JSONArray array) {
         List<String> values = new ArrayList<>();
         if (array == null) {
@@ -895,6 +1230,12 @@ final class SODeduplicator {
         return values;
     }
 
+    /**
+     * convert a device type json array into a normalized list without duplicates.
+     *
+     * @param array the device type array of the module.json file
+     * @return the normalized device types
+     */
     private static List<String> getDeviceTypes(JSONArray array) {
         List<String> rawValues = getStringList(array);
         List<String> values = new ArrayList<>();
@@ -907,10 +1248,19 @@ final class SODeduplicator {
         return values;
     }
 
+    /**
+     * normalize a device type: the default device type maps to the phone device type.
+     *
+     * @param deviceType the device type to be normalized
+     * @return the normalized device type
+     */
     private static String normalizeDeviceType(String deviceType) {
         return "default".equals(deviceType) ? "phone" : deviceType;
     }
 
+    /**
+     * Configuration of one module used by the deduplication gates and the device checks.
+     */
     private static final class ModuleConfig {
         private String moduleName = "";
         private String moduleType = "";
@@ -929,22 +1279,37 @@ final class SODeduplicator {
         private String compileSdkType = ""; // "HarmonyOS" 或 "OpenHarmony"
         private InterAppDedupSolver.PackContext packContext = null;
 
+        /**
+         * check whether the module is eligible for the intra-app deduplication: a valid
+         * Stage module that extracts its native libs and is not isolated.
+         */
         private boolean isEligible() {
             return isValidForDedup() && (compressNativeLibs || extractNativeLibs) && !libIsolation
                     && !OPEN_HARMONY.equals(compileSdkType);
         }
 
+        /**
+         * check whether the module is a valid Stage module with a name, a supported
+         * bundle type, configured device types and a delivery flag.
+         */
         private boolean isValidForDedup() {
             return stageModel && !moduleName.isEmpty() && isSupportedType()
                     && deviceTypesConfigured && deliveryWithInstallPresent;
         }
 
+        /**
+         * check whether the bundle type of the module is one of the supported types.
+         */
         private boolean isSupportedType() {
             return APP.equals(bundleType) || ATOMIC_SERVICE.equals(bundleType);
         }
 
     }
 
+    /**
+     * Record of one module inside the deduplication run: its identity, the source and
+     * repacked package paths, the extract directory and the parsed configuration.
+     */
     private static final class ModuleRecord {
         private final String moduleId;
         private final String sourcePath;
@@ -953,6 +1318,10 @@ final class SODeduplicator {
         private final Path repackedPath;
         private final ModuleConfig config;
 
+        /**
+         * Constructor with the module identity, the source and repacked package paths,
+         * the extract directory and the module configuration for the module record.
+         */
         private ModuleRecord(String moduleId, String sourcePath, String reportPath, Path extractDir,
                              Path repackedPath, ModuleConfig config) {
             this.moduleId = moduleId;
@@ -964,15 +1333,28 @@ final class SODeduplicator {
         }
     }
 
+    /**
+     * One device the app can be installed on, identified by the device type and the
+     * distribution filter of the entry module.
+     */
     private static final class DeviceInstance {
         private final String type;
         private final String distributionFilter;
 
+        /**
+         * Constructor with the device type and the distribution filter for the device instance.
+         */
         private DeviceInstance(String type, String distributionFilter) {
             this.type = type;
             this.distributionFilter = distributionFilter;
         }
 
+        /**
+         * compare this device instance with the specified object.
+         *
+         * @param other the object to be compared
+         * @return true if the object is a device instance with the same type and filter
+         */
         @Override
         public boolean equals(Object other) {
             if (this == other) {
@@ -985,12 +1367,21 @@ final class SODeduplicator {
             return type.equals(device.type) && distributionFilter.equals(device.distributionFilter);
         }
 
+        /**
+         * compute the hash code of the device instance.
+         *
+         * @return the hash code of the type and the distribution filter
+         */
         @Override
         public int hashCode() {
             return 31 * type.hashCode() + distributionFilter.hashCode();
         }
     }
 
+    /**
+     * Record of one so file inside a module: the module identity, the package relative
+     * path, the path of the extracted file and its size.
+     */
     private static final class SoRecord {
         private final String moduleId;
         private final String moduleName;
@@ -999,6 +1390,11 @@ final class SODeduplicator {
         private final Path path;
         private final long size;
 
+        /**
+         * Constructor with the module identity and name, the module package path, the
+         * package relative path, the path of the extracted file and its size for the
+         * so record.
+         */
         private SoRecord(String moduleId, String moduleName, String moduleFilePath,
                          String relativePath, Path path, long size) {
             this.moduleId = moduleId;
@@ -1010,26 +1406,36 @@ final class SODeduplicator {
         }
     }
 
-    // Digests of a single .so file; the sha256 is null when it was not requested or is unavailable
-
+    /**
+     * Digests of a single .so file; the sha256 is null when it was not requested or is
+     * unavailable.
+     */
     private static final class SoDigests {
         private final String md5;
         private final String sha256;
 
+        /**
+         * Constructor with the md5 and sha256 digests for the so digests.
+         */
         private SoDigests(String md5, String sha256) {
             this.md5 = md5;
             this.sha256 = sha256;
         }
     }
 
-    // Inter-app stage merge result: module instance id -> exclusion paths / dedupfiles.json content
+    /**
+     * Inter-app stage merge result: module instance id -> exclusion paths / dedupfiles.json
+     * content.
+     */
     private static final class InterAppMergeResult {
         private final Map<String, Set<String>> excluded = new HashMap<>();
         private final Map<String, String> resultJson = new HashMap<>();
     }
 
-    // Immutable inputs of one inter-app merge run, grouped so the per module merge keeps a short
-    // parameter list
+    /**
+     * Immutable inputs of one inter-app merge run, grouped so the per module merge keeps
+     * a short parameter list.
+     */
     private static final class InterAppMergeContext {
         private final InterAppDedupSolver solver;
         private final DedupListSdkParser dedupList;
@@ -1037,6 +1443,10 @@ final class SODeduplicator {
         private final Map<String, Set<String>> intraAppRemoved;
         private final InterAppMergeResult mergeResult;
 
+        /**
+         * Constructor with the solver, the deduplist, the so sha256 cache, the intra-app
+         * removed paths and the merge result for the merge context.
+         */
         private InterAppMergeContext(InterAppDedupSolver solver, DedupListSdkParser dedupList,
                 Map<String, Map<String, String>> soSha256Cache, Map<String, Set<String>> intraAppRemoved,
                 InterAppMergeResult mergeResult) {
@@ -1048,31 +1458,56 @@ final class SODeduplicator {
         }
     }
 
+    /**
+     * Report of one module in the so deduplication report: the module name, the module
+     * path and the kept and removed so files.
+     */
     private static final class ModuleReport {
         private final String moduleName;
         private final String filePath;
         private final List<String> kept = new ArrayList<>();
         private final List<String> removed = new ArrayList<>();
 
+        /**
+         * Constructor with the module name and the module package path for the module report.
+         */
         private ModuleReport(String moduleName, String filePath) {
             this.moduleName = moduleName;
             this.filePath = filePath;
         }
     }
 
+    /**
+     * Result of the intra-app deduplication: the per module reports, the removed so
+     * records and the total saved size.
+     */
     private static final class DedupResult {
         private final Map<String, ModuleReport> modules = new LinkedHashMap<>();
         private final List<SoRecord> removedRecords = new ArrayList<>();
         private long totalSavedSize = 0L;
 
+        /**
+         * Constructor to create an empty deduplication result.
+         */
         private DedupResult() {
         }
 
+        /**
+         * record a so file that is kept by the deduplication in the report of its module.
+         *
+         * @param so the so record that is kept
+         */
         private void addKept(SoRecord so) {
             modules.computeIfAbsent(so.moduleId,
                     key -> new ModuleReport(so.moduleName, so.moduleFilePath)).kept.add(so.relativePath);
         }
 
+        /**
+         * record a so file that is removed by the deduplication and add its size to the
+         * total saved size.
+         *
+         * @param so the so record that is removed
+         */
         private void addRemoved(SoRecord so) {
             modules.computeIfAbsent(so.moduleId,
                     key -> new ModuleReport(so.moduleName, so.moduleFilePath)).removed.add(so.relativePath);
