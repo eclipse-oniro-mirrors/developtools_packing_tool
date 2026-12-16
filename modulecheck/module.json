@@ -689,6 +689,7 @@
                         "modularObject",
                         "assetCache",
                         "ukeyAuth",
+                        "enterpriseAuth",
                         "fileManager"
                       ]
                     }
@@ -2082,6 +2083,7 @@
                   "modularObject",
                   "assetCache",
                   "ukeyAuth",
+                  "enterpriseAuth",
                   "fileManager"
                 ]
               },
